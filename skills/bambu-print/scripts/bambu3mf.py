@@ -1,0 +1,214 @@
+"""
+Bambu Studio PROJECT 3MF writer — reverse-engineered against a real P2S reference file
+(`3mf_to_print/reference.3mf`, saved by Bambu Studio 02.07.01.62). Verified conventions:
+
+* Sub-object geometry lives in 3D/Objects/object_N.model and is resolved ONLY via
+  3D/_rels/3dmodel.model.rels  (missing rels = meshes silently not loaded -> "Outside").
+* Mesh vertices are CENTERED on the object's bbox centre; the build <item> transform
+  places the CENTRE (so z translation = height/2).
+* UUID conventions: container object = "%08d"+OBJ_SFX (file number),
+  component & sub-object = "%04x%04x" (fileno, part idx) + suffix,
+  build item = "%08d" (object id) + ITEM_SFX, build = fixed BUILD_UUID.
+* Companion files: model_settings.config (per-part extruder = colours), cut_information.xml,
+  slice_info.config, filament_sequence.json, project_settings.config.
+* project_settings.config here is the USER'S real P2S profile dump
+  (project_settings_template.json) with a few process overrides applied.
+
+AMS: 1=White PLA, 2=Black PLA, 3=White ASA, 4=Black ASA.
+"""
+import zipfile, json, os
+
+BED = 256.0
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+OBJ_SFX    = "-61cb-4c03-9d28-80fed5dfa1dc"
+SUBOBJ_SFX = "-81cb-4c03-9d28-80fed5dfa1dc"
+COMP_SFX   = "-b206-40ff-9872-83e8017abed1"
+BUILD_UUID = "2c7c17d8-22b5-4d84-8835-1976022ea369"
+ITEM_SFX   = "-b1ec-4553-aec9-835e5b724bb4"
+
+NS=('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
+    'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
+    'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" '
+    'requiredextensions="p"')
+
+def _mesh_xml(V,F):
+    vs=''.join('<vertex x="%.6f" y="%.6f" z="%.6f"/>'%(x,y,z) for x,y,z in V)
+    ts=''.join('<triangle v1="%d" v2="%d" v3="%d"/>'%(a,b,c) for a,b,c in F)
+    return '<mesh><vertices>%s</vertices><triangles>%s</triangles></mesh>'%(vs,ts)
+
+# process keys re-applied on top of the user's profile template
+OVERRIDES = {
+    "wall_loops":"4","top_shell_layers":"5","bottom_shell_layers":"5",
+    "sparse_infill_density":"25%","sparse_infill_pattern":"gyroid",
+    "brim_type":"outer_only","brim_width":"8","brim_object_gap":"0",
+    "draft_shield":"enabled",        # keeps warm air around the part -> big ASA anti-warp
+    "seam_position":"back",
+    # supports ALWAYS on, auto-tree, plate-only: adds nothing on support-free parts,
+    # silently covers anything the slicer's detector flags. Zero user interference.
+    "enable_support":"1","support_type":"tree(auto)",
+    "support_on_build_plate_only":"1","support_threshold_angle":"35",
+}
+
+# per-filament overrides (arrays match AMS: 1 PLA, 2 PLA, 3 ASA, 4 ASA)
+# ASA bed 100C + minimal fan = better first-layer grip and far less warping.
+FILAMENT_OVERRIDES = {
+    "textured_plate_temp":              ["55","55","100","100"],
+    "textured_plate_temp_initial_layer":["55","55","100","100"],
+    "hot_plate_temp":                   ["55","55","100","100"],
+    "hot_plate_temp_initial_layer":     ["55","55","100","100"],
+    "fan_min_speed":                    ["100","100","5","5"],
+    "fan_max_speed":                    ["100","100","20","20"],
+    "close_fan_the_first_x_layers":     ["1","1","5","5"],
+}
+
+def _project_settings(extra=None):
+    tpl=os.path.join(HERE,"project_settings_template.json")
+    j=json.load(open(tpl))
+    ov=dict(OVERRIDES)
+    if extra: ov.update(extra)
+    j.update(ov)
+    for k,v in FILAMENT_OVERRIDES.items(): j[k]=list(v)
+    # Bambu re-derives any key NOT registered in different_settings_to_system from the base
+    # preset on load. Slot 0 = process; slots 1..N = per-filament. Register BOTH kinds.
+    dss=j.get("different_settings_to_system")
+    if not isinstance(dss,list) or not dss: dss=[""]
+    nfil=len(j.get("filament_colour",["","","",""]))
+    while len(dss) < nfil+2: dss.append("")
+    # process overrides -> slot 0
+    p=[s for s in dss[0].split(";") if s]
+    for k in ov:
+        if k not in p: p.append(k)
+    dss[0]=";".join(p)
+    # filament overrides -> each filament slot 1..nfil
+    for fi in range(1,nfil+1):
+        f=[s for s in dss[fi].split(";") if s]
+        for k in FILAMENT_OVERRIDES:
+            if k not in f: f.append(k)
+        dss[fi]=";".join(f)
+    j["different_settings_to_system"]=dss
+    return json.dumps(j, indent=1)
+
+def write_bambu_3mf(path, containers, project_name="Milk Basket", extra_overrides=None):
+    """containers: [{'name':str, 'parts':[(part_name, V, F, extruder_1based)]}]
+       Geometry is auto-centred; objects are arranged along X at plate centre."""
+    import numpy as np
+
+    # ---- centre each container's geometry; compute plate placements (centres) ----
+    prepped=[]           # (name, [(pname, Vc, F, ext)], size)
+    for c in containers:
+        Vall=np.vstack([p[1] for p in c['parts']])
+        mn,mx=Vall.min(0),Vall.max(0); ctr=(mn+mx)/2.0; size=mx-mn
+        parts=[(pn, V-ctr, F, ext) for (pn,V,F,ext) in c['parts']]
+        prepped.append((c['name'],parts,size))
+    gap=15.0
+    totw=sum(s[0] for _,_,s in prepped)+gap*(len(prepped)-1)
+    curx=(BED-totw)/2.0
+    centres=[]
+    for _,_,s in prepped:
+        centres.append((curx+s[0]/2.0, BED/2.0, s[2]/2.0)); curx+=s[0]+gap
+
+    # ---- build all XML pieces ----
+    subfiles={}; model_rels=[]; res_objs=[]; items=[]
+    ms_objects=[]; ms_instances=[]; asm_items=[]; cut_objs=[]
+    seq=1
+    for k,(name,parts,size) in enumerate(prepped,1):
+        pids=[]
+        part_xml=[]; part_ms=[]; comp_list=[]
+        fileno=None
+        # part ids first, container id next (Bambu's global sequence)
+        for idx,(pname,V,F,ext) in enumerate(parts):
+            pids.append(seq); seq+=1
+        cid=seq; seq+=1
+        fileno=cid+1
+        sub='3D/Objects/object_%d.model'%fileno
+        for idx,(pname,V,F,ext) in enumerate(parts):
+            pid=pids[idx]
+            hexpfx='%04x%04x'%(fileno,idx)
+            part_xml.append('<object id="%d" p:UUID="%s%s" type="model">%s</object>'%(pid,hexpfx,SUBOBJ_SFX,_mesh_xml(V,F)))
+            comp_list.append('<component p:path="/%s" objectid="%d" p:UUID="%s%s" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>'%(sub,pid,hexpfx,COMP_SFX))
+            part_ms.append('<part id="%d" subtype="normal_part">'
+                           '<metadata key="name" value="%s"/>'
+                           '<metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>'
+                           '<metadata key="extruder" value="%d"/>'
+                           '<mesh_stat face_count="%d" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>'
+                           '</part>'%(pid,pname,ext,len(F)))
+            cut_objs.append('<object id="%d"><cut_id id="0" check_sum="1" connectors_cnt="0"/></object>'%pid)
+        subfiles[sub]=('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" %s>\n'
+                       ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
+                       ' <resources>%s</resources>\n <build/>\n</model>'%(NS,''.join(part_xml)))
+        model_rels.append('<Relationship Target="/%s" Id="rel-%d" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'%(sub,k))
+        res_objs.append('<object id="%d" p:UUID="%08d%s" type="model"><components>%s</components></object>'%(cid,fileno,OBJ_SFX,''.join(comp_list)))
+        cx,cy,cz=centres[k-1]
+        items.append('<item objectid="%d" p:UUID="%08d%s" transform="1 0 0 0 1 0 0 0 1 %.6f %.6f %.6f" printable="1"/>'%(cid,cid,ITEM_SFX,cx,cy,cz))
+        total_faces=sum(len(F) for _,_,F,_ in parts)
+        ms_objects.append('<object id="%d"><metadata key="name" value="%s"/><metadata key="extruder" value="%d"/>'
+                          '<metadata face_count="%d"/>%s</object>'%(cid,name,parts[0][3],total_faces,''.join(part_ms)))
+        ms_instances.append('<model_instance><metadata key="object_id" value="%d"/><metadata key="instance_id" value="0"/>'
+                            '<metadata key="identify_id" value="%d"/></model_instance>'%(cid,60+cid*5))
+        asm_items.append('<assemble_item object_id="%d" instance_id="0" transform="1 0 0 0 1 0 0 0 1 %.6f %.6f %.6f" offset="0 0 0" />'%(cid,cx,cy,cz))
+        cut_objs.append('<object id="%d"><cut_id id="0" check_sum="1" connectors_cnt="0"/></object>'%cid)
+
+    root=('<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<model unit="millimeter" xml:lang="en-US" %s>\n'
+          ' <metadata name="Application">BambuStudio-02.07.01.62</metadata>\n'
+          ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
+          ' <metadata name="Copyright"></metadata>\n'
+          ' <metadata name="CreationDate">2026-07-04</metadata>\n'
+          ' <metadata name="Description"></metadata>\n'
+          ' <metadata name="Designer"></metadata>\n'
+          ' <metadata name="DesignerCover"></metadata>\n'
+          ' <metadata name="DesignerUserId"></metadata>\n'
+          ' <metadata name="License"></metadata>\n'
+          ' <metadata name="ModificationDate">2026-07-04</metadata>\n'
+          ' <metadata name="Origin"></metadata>\n'
+          ' <metadata name="Title">%s</metadata>\n'
+          ' <resources>\n%s\n </resources>\n'
+          ' <build p:UUID="%s">\n%s\n </build>\n</model>'
+          %(NS,project_name,'\n'.join('  '+o for o in res_objs),BUILD_UUID,'\n'.join('  '+i for i in items)))
+
+    model_settings=('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n%s\n'
+                    '  <plate>\n'
+                    '    <metadata key="plater_id" value="1"/>\n'
+                    '    <metadata key="plater_name" value=""/>\n'
+                    '    <metadata key="locked" value="false"/>\n'
+                    '    <metadata key="filament_map_mode" value="Auto For Flush"/>\n'
+                    '%s\n  </plate>\n'
+                    '  <assemble>\n%s\n  </assemble>\n</config>'
+                    %('\n'.join('  '+o for o in ms_objects),
+                      '\n'.join('    '+i for i in ms_instances),
+                      '\n'.join('   '+a for a in asm_items)))
+
+    cut_information=('<?xml version="1.0" encoding="utf-8"?>\n<objects>\n%s\n</objects>'
+                     %('\n'.join(' '+o for o in cut_objs)))
+    slice_info=('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <header>\n'
+                '    <header_item key="X-BBL-Client-Type" value="slicer"/>\n'
+                '    <header_item key="X-BBL-Client-Version" value="02.07.01.62"/>\n'
+                '  </header>\n</config>')
+    filament_sequence='{"plate_1":{"nozzle_sequence":[],"optimal_assignment":[],"sequence":[]}}'
+
+    ct=('<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+        '<Default Extension="png" ContentType="image/png"/>'
+        '<Default Extension="gcode" ContentType="text/x.gcode"/></Types>')
+    rels=('<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+          '<Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+          '</Relationships>')
+    mrels=('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n %s\n</Relationships>'
+           %('\n '.join(model_rels)))
+
+    with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml',ct)
+        z.writestr('_rels/.rels',rels)
+        z.writestr('3D/3dmodel.model',root)
+        z.writestr('3D/_rels/3dmodel.model.rels',mrels)
+        for p,s in subfiles.items(): z.writestr(p,s)
+        z.writestr('Metadata/model_settings.config',model_settings)
+        z.writestr('Metadata/project_settings.config',_project_settings(extra_overrides))
+        z.writestr('Metadata/cut_information.xml',cut_information)
+        z.writestr('Metadata/slice_info.config',slice_info)
+        z.writestr('Metadata/filament_sequence.json',filament_sequence)

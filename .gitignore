@@ -1,0 +1,12 @@
+# caches / build artefacts
+__pycache__/
+*.pyc
+.DS_Store
+
+# 3D models & print outputs stay private for now — this repo is skills-only
+*.stl
+*.3mf
+*.step
+*.obj
+*.gcode
+reference.3mf
