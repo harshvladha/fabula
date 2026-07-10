@@ -28,6 +28,9 @@ the preset. Layout: slot 0 = process; slots 1..N = per-filament; last = printer.
 - **Filament** overrides (bed temp, fan speeds) → register in the matching filament slot, NOT slot 0.
 Forget this and your override is thrown away even though it's written in the file. This bit us
 twice (supports, then bed-temp/fan). `bambu3mf.py` registers both kinds automatically.
+**Corollary — the sneaky part:** any key you DON'T register inherits from the *user's* preset,
+which may differ from the template you built the file from. So a value that looks correct in
+`project_settings.config` can still change on load. Register every key that matters.
 
 ## 5. Objects silently dropped — magic UUID conventions
 Bambu identifies objects by UUID suffixes, sequential IDs, and a fixed build UUID:

@@ -12,6 +12,11 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **Openings in vertical walls need a 45° peaked (gable) top,** not a flat lintel. A flat top edge
   wider than ~10 mm is an unsupported bridge; a gable is self-supporting. If a flap must cover the
   opening, hinge it at the gable peak so the flap spans the whole pentagon.
+- **Wide openings can't use a full gable** — the peak outgrows the wall. Printable alternative:
+  45° corner chamfers (~35 mm) up to a short **bridged lintel** (bridging a narrowed span is fine).
+- **Size every opening against the ACTUAL object it must pass.** Measure the real object first
+  (a "500 ml pouch" is ~140×95×55 mm when filled, not its nominal size). A geometrically elegant
+  opening that fails the real object fails the project.
 - **Solid connected floors.** For a box, a solid floor prints perfectly (first layers on the
   plate) and gives a big adhesion footprint. Slatted floors risk disconnected islands.
 - **Walls ≥ 3.6 mm** for large boxes (stiffness + fewer thin-feature artefacts).
@@ -39,11 +44,29 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   first ~5 layers), **wide brim** (20 mm+ on big parts), `brim_object_gap 0`.
 - Bed temp and fan are FILAMENT settings → register them in the per-filament slots of
   `different_settings_to_system` (see gotchas.md #4) or they revert.
+- **`overhang_fan_speed` is a hidden ASA killer** — presets ramp fan to 100 % over overhangs,
+  which cracks/warps ASA. Cap at ~30 % (filament-scoped → per-filament slot, see gotchas.md #4).
 - Physical aids that matter as much as settings: clean the textured PEI with IPA, a glue-stick
   layer, keep the enclosure shut for a warm chamber.
-- **Always bake `enable_support=1, tree(auto), build-plate-only`** into delivered files. It adds
-  nothing on support-free parts and silently covers whatever the slicer's detector flags. Never
-  leave a toggle for the user — files must be open→slice→print.
+- If a part detaches mid-print it can dislodge the nozzle sock: pause, clear debris, reseat the
+  sock before resuming.
+
+## Supports — decide per PART, by geometry
+- Check where the part actually sits AFTER its print-orientation transform — don't assume. A flat
+  panel with a centred hinge barrel gets propped a few mm off the bed by the barrel → the panel
+  floats → support ON. The same barrel placed above the slab → slab lands on the bed → support OFF.
+- **Under large flat panels use `normal(auto)`, NOT tree.** Tree fans out sparsely under a flat
+  face and peels off mid-print (observed in ASA). Tree is fine for compact internal overhangs
+  (slot roofs, caps).
+- **`support_threshold_angle` must be ABOVE the design's self-supporting angle.** Designs built
+  on 45° features (diamond lattices, gables, chamfers) get buried in micro-supports at the
+  default ~35° — they peel and scar the surface. Use ~55° so 45° faces stay free and only
+  near-horizontal overhangs get support.
+- Orient parts so text/decorative faces point AWAY from supports (supports touch the blank side).
+- **No draft shield on plates of tall thin parts** (e.g. vertical pins): the shield is a
+  single-wall loop as tall as the tallest object — a bigger topple hazard than the parts.
+- Bake the chosen support settings into the delivered file and register them (gotchas.md #4).
+  Never leave the toggle to the user — files must be open→slice→print.
 
 ## Orientation
 - Deliver one `print_N_*.3mf` per part, each pre-oriented flat and (ideally) support-free.

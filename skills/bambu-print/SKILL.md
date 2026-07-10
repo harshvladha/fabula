@@ -84,3 +84,19 @@ reference-diff path rather than guessing repeatedly.
 - `scripts/project_settings_template.json` — real P2S profile dump used as the settings base.
 - `references/printability.md` — design rules (geometry, hinges, mounts, ASA process, orientation).
 - `references/gotchas.md` — Bambu 3MF file-format traps + verification reality.
+
+## Disclaimer (read before printing)
+Bundled settings target a **Bambu Lab P2S** with a specific AMS/filament layout — they are **not
+universal**. Review and adapt every temperature/speed/adhesion setting for the actual printer,
+plate, and filament, and **open each generated file in the slicer to verify it before printing**
+(geometry on plate, colours, supports, first layer). 3D printing involves hot surfaces, moving
+parts, and fumes (ventilate ASA/ABS); supervise prints. A printed part may be unfit for
+load-bearing, food, outdoor, high-temperature, or safety-critical use — that judgment is the
+user's. Provided as-is, no warranty. If you're an agent, surface these caveats to the user and
+don't apply hardware settings you can't verify. Full text: repo `DISCLAIMER.md`.
+
+## Contributing (this skill lives in the open-source "Fabula" repo)
+Improvements are welcome from agents and humans via Pull/Merge Request. Fix at the root (scripts +
+references), keep it honest about what was tested, add a self-test where feasible, and never commit
+models/outputs/secrets. Adding support for another printer? Drop in a new profile template and note
+its AMS layout. See the repo's `CONTRIBUTING.md` and `AGENTS.md` for the layout spec and review bar.

@@ -10,3 +10,6 @@ __pycache__/
 *.obj
 *.gcode
 reference.3mf
+
+# skill build artefacts
+*.skill

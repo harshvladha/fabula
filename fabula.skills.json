@@ -1,0 +1,50 @@
+{
+  "repo": "Fabula",
+  "description": "Open-source, AI-agent-friendly skills for 3D printing.",
+  "schema": "fabula-skills/v1",
+  "license": "MIT",
+  "contributing": "CONTRIBUTING.md",
+  "agent_guide": "AGENTS.md",
+  "skills": [
+    {
+      "name": "bambu-print",
+      "path": "skills/bambu-print",
+      "entry": "skills/bambu-print/SKILL.md",
+      "summary": "Generate final, directly-printable Bambu Studio project 3MFs (printer/filament/process settings, per-part colours, supports and anti-warp baked in) for Bambu Lab printers, and the part geometry itself via a pure-NumPy solid kit.",
+      "when_to_use": [
+        "user wants to 3D print or design a part for printing",
+        "make or fix a .3mf / .stl file",
+        "set Bambu Studio / slicer settings",
+        "AMS multi-colour print",
+        "troubleshoot a failed FDM print (warping, adhesion, supports, first layer)"
+      ],
+      "keywords": ["3d printing","fdm","bambu lab","bambu studio","p2s","3mf","stl","slicer","ams","multi-colour","asa","pla","petg","warping","supports","hinge","parametric","numpy geometry"],
+      "scripts": ["scripts/geom.py", "scripts/bambu3mf.py"],
+      "data": ["scripts/project_settings_template.json"],
+      "references": ["references/printability.md", "references/gotchas.md"],
+      "dependencies": ["python>=3.8", "numpy"],
+      "tested_printer": "Bambu Lab P2S (0.4mm, AMS)",
+      "status": "field-tested on one project (door-hung basket); community validation welcome"
+    },
+    {
+      "name": "image-to-3d",
+      "path": "skills/image-to-3d",
+      "entry": "skills/image-to-3d/SKILL.md",
+      "summary": "Convert a 2D image (photo, logo, lettering, signage, silhouette) into print-ready 3D models: segmentation, potrace vectorization, manifold single-shell meshing, bed splitting, mounting features, and slicer delivery (prefer the sibling bambu-print skill for final 3MFs).",
+      "when_to_use": [
+        "user wants to 3D print something seen in an image or photo",
+        "trace a picture / logo / lettering into a 3D model",
+        "recreate a sign or nameplate from a photo",
+        "image-to-STL / image-to-3D conversion",
+        "segment or vectorize artwork for printing"
+      ],
+      "keywords": ["image to 3d","image to stl","photo to 3d print","logo","lettering","nameplate","signage","silhouette","segmentation","potrace","vectorize","manifold","bed splitting","relief","two-tone"],
+      "scripts": ["scripts/trace_potrace.py","scripts/mesher.py","scripts/solid.py","scripts/fastcomp.py","scripts/vecbuild.py","scripts/textgeo.py","scripts/build_final.py","scripts/build_3mf.py"],
+      "data": [],
+      "references": ["reference/PIPELINE.md", "reference/PLAYBOOK.md"],
+      "dependencies": ["python>=3.8", "numpy", "potracer (pip; or clone tatarize/potrace + POTRACE_DIR)", "fontTools (only for textgeo.py font-outline extraction)"],
+      "tested_printer": "Bambu Lab P2S (0.4mm, AMS)",
+      "status": "field-tested on one project (450mm calligraphic nameplate); scripts extracted from that session — community validation welcome"
+    }
+  ]
+}
