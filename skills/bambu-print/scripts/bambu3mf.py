@@ -69,6 +69,8 @@ FILAMENT_OVERRIDES = {
     "fan_min_speed":                    ["100","100","5","5"],
     "fan_max_speed":                    ["100","100","20","20"],
     "close_fan_the_first_x_layers":     ["1","1","5","5"],
+    # 40 or more keeps the P2S holding heat; at 0 its start code turns on chamber autocooling (printability.md)
+    "chamber_temperatures":             ["0","0","65","65"],
 }
 
 # The template's slots 3-4 are ASA: density, flow, cooling and speed limits, not only temperatures.
