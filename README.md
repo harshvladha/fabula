@@ -1,86 +1,121 @@
 <div align="center">
 
-<img src="assets/fabula.png" alt="Fabula logo" width="240" />
+<img src="assets/fabula.png" alt="Fabula logo: a print head laying down a glowing letter F" width="220" />
 
 # Fabula
 
-**Open-source, AI-agent-friendly skills for 3D printing.**
+**Skills that teach an AI agent to design a part, write a real Bambu Studio project, and check it before you print.**
 
-Reusable capabilities that teach an AI agent (Claude, Claude Code, Cowork, or any
-skill-aware assistant) to *design* printable parts and *deliver* final, directly-printable
-slicer files — not plain geometry that loses its settings on import.
+[![License: MIT](https://img.shields.io/badge/license-MIT-0aa)](LICENSE)
+![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-0aa)
+![Made for Bambu Studio](https://img.shields.io/badge/made%20for-Bambu%20Studio-0aa)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-0aa)](CONTRIBUTING.md)
+
+[Quick start](#quick-start) · [Skills](#skills) · [Lessons from real prints](#lessons-from-real-prints) · [Contribute](#contributing)
 
 </div>
 
 ---
 
-<!-- Discoverability keywords (for humans and AI agents searching):
-3D printing, FDM, Bambu Lab, Bambu Studio, P2S, P1S, X1C, A1, slicer, 3MF, STL, AMS,
-multi-material, multi-colour, ASA, PLA, PETG, warping, adhesion, supports, brim,
-parametric CAD, NumPy geometry, mesh generation, hinge, print settings, AI agent skill,
-Claude skill, agent tool, automated slicing, printable file generation. -->
+Ask an assistant for a 3D print and you usually get a bare STL. Bambu Studio then loads
+"geometry only", and the colours, supports and settings are gone. Fabula covers the rest of the way:
 
-## What's inside
+```mermaid
+flowchart LR
+    A["Idea or image"] --> B["Printable geometry"]
+    B --> C["Project 3MF<br/>colours, supports, settings"]
+    C --> D["Check<br/>slice it as the app would"]
+    D --> E["Print"]
+    E -- "what failed becomes a rule" --> B
+```
 
-| Skill | Purpose |
-|---|---|
-| [`bambu-print`](skills/bambu-print/) | Generate **final Bambu Studio project 3MFs** (settings + colours + supports baked in) for Bambu Lab printers, plus the part geometry itself via a pure-NumPy solid kit. Encodes printability design rules and the Bambu-3MF file-format traps. |
-| [`image-to-3d`](skills/image-to-3d/) | Turn a **2D image** (photo, logo, lettering, signage) into print-ready 3D models: segmentation → potrace vectorization → manifold single-shell meshing → bed splitting & mounting features → slicer delivery (pairs with `bambu-print` for final 3MFs). |
+It works with Claude Code, or any assistant that can read a skill folder and run Python.
 
-Machine-readable index for agents: [`fabula.skills.json`](fabula.skills.json).
-Instructions written *for* AI agents (use + contribute): [`AGENTS.md`](AGENTS.md).
+## Skills
 
-> **This repo is skills only.** 3D model files and print outputs (`*.stl`, `*.3mf`, `*.step`,
-> …) are intentionally excluded via `.gitignore`.
-
-## Why Fabula
-
-Most "print this" workflows stop at an STL. The gap is the last mile: an agent that produces a
-*plain* 3MF triggers Bambu Studio's "not from Bambu Studio — load geometry only" prompt and
-silently drops all print settings and colours. Fabula skills carry the hard-won knowledge to
-emit **real slicer project files** that open ready to slice, plus the design rules that keep a
-part printable in the first place. It's built so the next agent doesn't have to rediscover any
-of it.
+| Skill | What it does | Tested on |
+|---|---|---|
+| [`bambu-print`](skills/bambu-print/) | Builds parts with a small NumPy geometry kit, writes **Bambu Studio project 3MFs** with settings, colours and supports inside, and checks each file by slicing it. | Bambu Lab P2S, 0.4 mm nozzle, AMS, PLA and ASA |
+| [`image-to-3d`](skills/image-to-3d/) | Turns a **photo, logo or lettering** into clean printable solids: segment, trace, mesh, split to fit the bed, add mounting. Hands over to `bambu-print` for the final file. | One 450 mm nameplate project |
 
 ## Quick start
 
-**As an AI-agent skill:** point your agent's skills directory at `skills/<skill-name>/`, or
-zip the skill folder into `<skill-name>.skill` and import it via your client's *Save skill* flow.
-Each skill's `SKILL.md` front-matter `description` tells the agent when to trigger it.
+**With an AI agent:** point its skills directory at `skills/<skill-name>/`, or zip that folder as
+`<skill-name>.skill` and import it. Then ask for what you want: *"Make me a wall hook for a 30 mm
+pole, in black PLA."*
 
-**As plain Python:**
+**With plain Python**, from the repository root:
+
 ```bash
 pip install numpy
 ```
+
 ```python
 import sys; sys.path.insert(0, "skills/bambu-print/scripts")
 import geom, bambu3mf
-m = geom.Mesh(); m.add(*geom.box(0,0,0, 40,40,40)); V,F = m.arrays()
-bambu3mf.write_bambu_3mf("cube.3mf", [{"name":"cube","parts":[("cube",V,F,1)]}])
+
+m = geom.Mesh()
+m.add(*geom.box(0, 0, 0, 40, 40, 40))
+V, F = m.arrays()
+bambu3mf.write_bambu_3mf("cube.3mf", [{"name": "cube", "parts": [("cube", V, F, 1)]}])
 ```
-See [`skills/bambu-print/SKILL.md`](skills/bambu-print/SKILL.md) for the full workflow.
 
-## Contributing (humans **and** AI agents welcome)
+**Check the file** (needs Bambu Studio; tested on macOS with version 2.9.2):
 
-Fabula is designed to be extended by AI agents as much as people. New skills, new printer
-profiles, bug fixes, and better docs are all welcome as **Pull / Merge Requests**. Start here:
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to add a skill, the required layout, the review bar.
-- [`AGENTS.md`](AGENTS.md) — the same, phrased for an autonomous agent contributor.
+```bash
+python3 skills/bambu-print/scripts/check_3mf.py cube.3mf --detect-supports
+```
 
-## ⚠️ Disclaimer
+It reports time, grams per filament, the settings the app will replace on load, how much support Bambu
+Studio would add, and long first-layer jumps that can stop an outline from sticking.
 
-These skills automate design and slicer-file generation, but **3D printing carries real risks
-and every printer/material/environment differs.** Read [`DISCLAIMER.md`](DISCLAIMER.md) before
-use. In short: the bundled settings are tuned for a specific printer (Bambu Lab P2S) and
-materials — **review and adapt them for your own setup**, always sanity-check a generated file
-in your slicer before printing, supervise prints, and follow your printer's and filament's
-safety guidance (ventilation for ASA/ABS, hot surfaces, moving parts). Provided **as-is, without
-warranty** (see [`LICENSE`](LICENSE)). You are responsible for what you print.
+> The bundled profile is for a **P2S with PLA in slots 1-2 and ASA in 3-4**. Change it for your own
+> printer and filament before you print.
 
-## Suggested GitHub topics
-`3d-printing` · `bambu-lab` · `bambu-studio` · `3mf` · `slicer` · `fdm` · `ai-agents`
-· `claude-skills` · `parametric-design` · `cad` · `ams` · `additive-manufacturing`
+## Lessons from real prints
+
+Each rule in the references came from something that went wrong. A few of them:
+
+| What happened | The rule now |
+|---|---|
+| A tray's outline curled up twice. The nozzle was flying 290 mm across the plate before starting it. | Start the outline beside the skirt (`SEAM_CORNER`), limit travel speed, measure the jump. |
+| A thin clip came off mid-print, leaving its brim behind. | Join the brim to the part and print thin parts slowly. |
+| "No supports needed" was true only because supports were switched off. | Ask Bambu Studio how much support it would add (`--detect-supports`). |
+| Black PLA was printing with ASA density, flow and cooling. | Copy one slot's material settings to every slot that holds the same material (`UNIFORM_SLOT`). |
+| Settings looked right in the file and changed when the app opened it. | Register every override, and list what the app will still replace. |
+
+The full set: [printability rules](skills/bambu-print/references/printability.md) and
+[Bambu 3MF traps](skills/bambu-print/references/gotchas.md).
+
+**Where they come from:** a door-hung basket in ASA (printed), a bonsai coaster holder in PLA (printed),
+a drawer organizer in PLA (first parts printed, the rest in progress), and a folding laptop stand (designed and
+sliced, not printed yet). Rules that are only calculated say so.
+
+## Repository map
+
+```
+skills/bambu-print/     SKILL.md, scripts (geom, bambu3mf, check_3mf, test_geom), references
+skills/image-to-3d/     SKILL.md, scripts (trace, mesh, solids, text), reference
+fabula.skills.json      machine-readable index of the skills
+AGENTS.md               how an AI agent should use and extend this repo
+```
+
+This repo holds skills only. Models and print files (`*.stl`, `*.3mf`, `*.step`, ...) are kept out by `.gitignore`.
+
+## Contributing
+
+People and AI agents are both welcome. Useful things to send: another printer profile, a lesson from
+a failed print, a self-test, or a fix. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md), or
+[`AGENTS.md`](AGENTS.md) if you are an agent.
+
+## Safety
+
+Printers have hot surfaces and moving parts, and ASA/ABS needs ventilation. Open every generated file in your
+slicer, check it against your own printer and filament, and supervise the print. You decide whether a printed
+part is fit for its use. Please read [`DISCLAIMER.md`](DISCLAIMER.md).
 
 ## License
-Code & docs: **MIT** (see [`LICENSE`](LICENSE)). The bundled `project_settings_template.json`
-is a Bambu Studio profile export (© Bambu Lab / Bambu Studio) used as a settings base.
+
+Code and docs are [MIT](LICENSE), provided as is, without warranty. The bundled
+`project_settings_template.json` is a Bambu Studio profile export (© Bambu Lab / Bambu Studio), used as a
+settings base.

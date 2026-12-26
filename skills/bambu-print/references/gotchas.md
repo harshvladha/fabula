@@ -1,8 +1,9 @@
 # Bambu Studio project-3MF gotchas (reverse-engineered from a real P2S file)
 
 These are the traps that make a hand-written 3MF *look* fine but fail in Bambu Studio.
-Each one cost real debugging time. `scripts/bambu3mf.py` already handles all of them;
-this file explains WHY so you can adapt/debug rather than cargo-cult.
+Each one cost real debugging time. `scripts/bambu3mf.py` already handles 1 to 5;
+this file explains WHY so you can adapt/debug rather than cargo-cult. The sections after them are
+traps in the settings and in how a file is checked, which the writer cannot catch for you.
 
 ## 1. Empty plate — the meshes never load
 Sub-object meshes live in `3D/Objects/object_N.model` and are loaded **only** if referenced
@@ -25,6 +26,8 @@ On load Bambu applies the *named preset*, then keeps ONLY the keys listed in
 `different_settings_to_system`; every other value in `project_settings.config` is re-derived from
 the preset. Layout: slot 0 = process; slots 1..N = per-filament; last = printer.
 - Process overrides (support, walls, brim, infill, seam, draft_shield…) → register in slot 0.
+- Keys you do NOT register go back to the installed preset in the app, although the CLI keeps the
+  file's value: `travel_speed` sliced at 600 in the CLI and 1000 in the app. Register every key that matters.
 - **Filament** overrides (bed temp, fan speeds) → register in the matching filament slot, NOT slot 0.
 Forget this and your override is thrown away even though it's written in the file. This bit us
 twice (supports, then bed-temp/fan). `bambu3mf.py` registers both kinds automatically.
@@ -42,9 +45,60 @@ Bambu identifies objects by UUID suffixes, sequential IDs, and a fixed build UUI
 Random UUIDs → silent drop. Also needs a `<assemble>` block in model_settings for objects to
 attach to the plate.
 
+**Contradicting evidence (Dec 2026, Studio 2.9.2):** a different writer used random UUIDs and no
+`<assemble>` block, and its 4-plate file opened, sliced and printed normally. So these conventions are
+not strictly required, at least in that version. The drops were seen while building
+the writer against 2.7.1, and we have not isolated the cause. Keep the conventions, but if an object vanishes, check the rels file (#1) first.
+
+## 6. Filament numbers in the file are not AMS slots
+The file's filament 1, 2, 3 are only its own list, but people read them as slots 1, 2, 3. A file whose
+filament 1 was beige looked wrong to an owner whose slot 1 was empty. Ask which slot holds what, then
+order the filaments so that number = slot, keeping a placeholder for an unused slot. Never say you
+"synced" the AMS unless you read it. The match is still confirmed by the user in the send window.
+
+## 7. Changing the number of filaments means resizing other lists
+For N filaments `flush_volumes_matrix` needs N x N values and `flush_volumes_vector` 2 x N. A table
+left at the old size broke slicing for us. Also set `enable_prime_tower` yourself on multi-colour
+plates: one of our files silently had it off.
+
 ## Verification reality
-You cannot run Bambu Studio from a sandbox, so you CANNOT confirm a 3MF slices correctly by
-inspection alone. Do NOT claim settings "are applied" — only that they are "written to the file,"
+Without Bambu Studio on the machine you CANNOT confirm that a 3MF slices correctly by
+inspection alone. In that case do NOT claim settings "are applied" — only that they are "written to the file,"
 and ask the user to confirm. When something's wrong, the fastest path is to have the user
 **Save Project As** a reference `.3mf` from Bambu and diff your output against it, rather than
-iterating blind. That single reference file is how all five gotchas above were found.
+iterating blind. That single reference file is how gotchas 1 to 5 were found.
+
+### If Bambu Studio is installed on the machine, slice from the command line
+On macOS the app binary has a working CLI, so files can be sliced before anyone opens them:
+
+    /Applications/BambuStudio.app/Contents/MacOS/BambuStudio --slice 0 --outputdir OUT --export-3mf o.gcode.3mf part.3mf
+
+`Metadata/slice_info.config` in the output gives print time, grams per filament and warnings;
+the G-code shows whether supports, bridges or ironing were generated. This proves the file
+loads and slices. It does not prove physical fit, or that the GUI keeps every override.
+
+`scripts/check_3mf.py` does this for you, and first swaps every unregistered setting for the installed
+preset, as the app does. Run it on every file before delivering. Pass absolute paths if you call the CLI yourself.
+
+### "Slices without supports" may only mean supports are off
+We told a user that a tree with leaning branches needed no supports, because the slice had none. They
+were switched off in the file. With detection on, Bambu Studio wanted about 18 g under the branch tips.
+`check_3mf.py --detect-supports` slices again with supports forced on and reports what it would add. The same goes
+for ironing: look for the feature in the G-code before you say it is on.
+
+### A multi-plate file opens on its first plate
+Someone who wants plate 4 can print plate 1 again by mistake. Give each print session its own file, and
+have older windows of the same project closed, because they keep the old settings.
+
+### Watertight is not enough: check for folded caps
+Blender's `EAR_CLIP` triangulation can fold over itself on long scalloped outlines. The mesh
+still passes an edge-count watertight test and still slices. Check that every triangle on a
+flat end faces the same way, or fill caps with `mathutils.geometry.delaunay_2d_cdt`.
+
+## A slot keeps the template's material even after you rename it
+
+Changing `filament_type`, colour and temperatures does not turn an ASA slot into PLA. Density, flow
+ratio, maximum speed and cooling stay as they were in the template. The sign: the same part slices
+to a different weight or time in another slot (106 g against 132 g in our case). When every slot
+holds one material, set `bambu3mf.UNIFORM_SLOT = 1` to copy slot 1's settings to all of them,
+bed temperature and fan overrides included.

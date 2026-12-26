@@ -14,7 +14,8 @@ Bambu Studio PROJECT 3MF writer — reverse-engineered against a real P2S refere
 * project_settings.config here is the USER'S real P2S profile dump
   (project_settings_template.json) with a few process overrides applied.
 
-AMS: 1=White PLA, 2=Black PLA, 3=White ASA, 4=Black ASA.
+Filament slots in the bundled template: 1-2 = PLA, 3-4 = ASA. That is only what the template holds:
+find out what is really loaded, and see UNIFORM_SLOT below when all slots hold one material.
 """
 import zipfile, json, os
 
@@ -32,9 +33,17 @@ NS=('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
     'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" '
     'requiredextensions="p"')
 
+# Set to a size in mm to paint the seam on the front-left corner of every part written (None: no paint).
+# A skirt ends at that corner, so the outline of a large part then starts next to it, not across the plate.
+SEAM_CORNER=None
 def _mesh_xml(V,F):
     vs=''.join('<vertex x="%.6f" y="%.6f" z="%.6f"/>'%(x,y,z) for x,y,z in V)
-    ts=''.join('<triangle v1="%d" v2="%d" v3="%d"/>'%(a,b,c) for a,b,c in F)
+    seam=lambda t: False
+    if SEAM_CORNER:
+        x0=min(v[0] for v in V)+SEAM_CORNER; y0=min(v[1] for v in V)+SEAM_CORNER
+        near=[v[0]<x0 and v[1]<y0 for v in V]
+        seam=lambda t: near[t[0]] and near[t[1]] and near[t[2]]
+    ts=''.join('<triangle v1="%d" v2="%d" v3="%d"%s/>'%(*t,' paint_seam="4"' if seam(t) else '') for t in F)
     return '<mesh><vertices>%s</vertices><triangles>%s</triangles></mesh>'%(vs,ts)
 
 # process keys re-applied on top of the user's profile template
@@ -62,13 +71,30 @@ FILAMENT_OVERRIDES = {
     "close_fan_the_first_x_layers":     ["1","1","5","5"],
 }
 
+# The template's slots 3-4 are ASA: density, flow, cooling and speed limits, not only temperatures.
+# Set to 1 (or 2) when every slot holds the same material, so all slots copy that slot's values
+# (FILAMENT_OVERRIDES included).
+UNIFORM_SLOT = None
+
+def _same_material(j, slot):
+    idx=j["filament_self_index"]; n=len(j["filament_colour"])
+    mine=[i for i,x in enumerate(idx) if int(x)==slot]
+    skip={"different_settings_to_system","inherits_group","printable_area","wrapping_exclude_area",
+          "filament_map","filament_nozzle_map"}
+    for k,v in j.items():
+        if not isinstance(v,list) or k in skip: continue
+        if len(v)==len(idx): j[k]=[v[i] for i in mine]*n        # one value per slot and nozzle variant
+        elif len(v)==n: j[k]=[v[slot-1]]*n
+    j["filament_self_index"]=[str(s+1) for s in range(n) for _ in mine]
+
 def _project_settings(extra=None):
     tpl=os.path.join(HERE,"project_settings_template.json")
     j=json.load(open(tpl))
+    if UNIFORM_SLOT: _same_material(j, UNIFORM_SLOT)
     ov=dict(OVERRIDES)
     if extra: ov.update(extra)
     j.update(ov)
-    for k,v in FILAMENT_OVERRIDES.items(): j[k]=list(v)
+    for k,v in FILAMENT_OVERRIDES.items(): j[k]=[v[UNIFORM_SLOT-1]]*len(v) if UNIFORM_SLOT else list(v)
     # Bambu re-derives any key NOT registered in different_settings_to_system from the base
     # preset on load. Slot 0 = process; slots 1..N = per-filament. Register BOTH kinds.
     dss=j.get("different_settings_to_system")
@@ -89,7 +115,7 @@ def _project_settings(extra=None):
     j["different_settings_to_system"]=dss
     return json.dumps(j, indent=1)
 
-def write_bambu_3mf(path, containers, project_name="Milk Basket", extra_overrides=None):
+def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overrides=None):
     """containers: [{'name':str, 'parts':[(part_name, V, F, extruder_1based)]}]
        Geometry is auto-centred; objects are arranged along X at plate centre."""
     import numpy as np

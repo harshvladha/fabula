@@ -11,5 +11,8 @@ __pycache__/
 *.gcode
 reference.3mf
 
+# written by the Bambu Studio command line
+result.json
+
 # skill build artefacts
 *.skill

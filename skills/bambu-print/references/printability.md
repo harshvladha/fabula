@@ -25,6 +25,42 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **Solid connected floors.** For a box, a solid floor prints perfectly (first layers on the
   plate) and gives a big adhesion footprint. Slatted floors risk disconnected islands.
 - **Walls ≥ 3.6 mm** for large boxes (stiffness + fewer thin-feature artefacts).
+- **Large PLA parts without a brim: add a 2-loop skirt and slow the first layer.** Real failure: a
+  231 × 186 mm tray started straight on its outline at 50 mm/s and the first centimetres curled up
+  at the seam corner. Changed to `skirt_loops 2`, outline 25 mm/s, infill 50 mm/s, plate 65 °C for
+  layer 1. Clean the plate first; edges get touched the most.
+- **Then check where the outline starts.** With the skirt the same corner lifted again: the skirt ended
+  at one corner and the outline started at the opposite one, 290 mm away. The nozzle oozes on such a
+  jump and the new line starts weak. Set `bambu3mf.SEAM_CORNER` (paints the seam at the front-left
+  corner) so the outline starts beside the skirt's end, limit `travel_speed` to 300 and set
+  `first_x_layer_fan_speed 0`. The outline then stuck on the next try. `infill_direction 315` also starts
+  the floor at that corner (45 jumped 230 mm on a 230 mm tray); measure it in the G-code.
+  Turning the part 180° does not help: the slicer picks the corner by plate position. A long jump is
+  a risk, not a certain failure: small flat parts with 150-215 mm jumps stuck fine on the same printer.
+- **Thin upright parts (1–2 mm legs, clips, springs, dividers) need their own process settings,**
+  in PLA too. Real failure: a 28 mm tall clip with a 1 mm finger came off the plate at stock speeds
+  (190–260 mm/s) with `brim_object_gap 0.1`; the brim stayed behind as an empty outline. Changed to
+  `brim_object_gap 0`, `elefant_foot_compensation 0`, walls and infill 60–80 mm/s, lower
+  acceleration and travel speed. A plate of the same clips then printed cleanly. Check in the G-code that the brim line
+  really touches the wall: line spacing should be about one line width. Clean the plate first. A brim
+  fused like this does not snap off; it has to be cut with a blade.
+- **Leaning branches and arms: about 43° from vertical, and widen slowly.** A branch fails where it
+  leans further or suddenly gets thicker, such as a socket at its tip. Steeper branches and a long tapered
+  flare cut the support Bambu Studio wanted from 18 g to 0 g at its normal setting. Rounding the thin
+  ridges on the underside made it worse. The printed tree still had supports on as a safety net.
+- **Pretty flat parts: colour by height.** Full layers of one colour, then another, need only one change
+  per colour boundary for the whole plate. A 4.2 mm two-tone coaster with raised veins needed two changes for three
+  coasters. Print it flat, face up, with ironing on the top; the back takes the plate's texture.
+
+## Joints that click or slide
+- **A soft click that worked first time (PLA, printed):** a flat stalk 11 mm wide and 4.2 mm thick, split
+  into two prongs by a 6 mm slit, with a 0.65 mm bump on each side. The slot is 0.6 mm wider and
+  0.4 mm thicker than the stalk, with matching dents 0.15 mm larger in radius and a flared mouth. Insertion is
+  about 19 mm, so it still holds if the click wears. Print the stalk flat so the prongs bend along the layers.
+- **Test the fit with a small piece first.** A 26-minute slot proved the joint before a 6.6-hour print.
+  Better still, make the first real part the test, in its final colour, so nothing is thrown away. Let it cool
+  before judging: warm plastic fits differently.
+- **Explain how it holds.** "It slides into a slot" and "it clicks" are different products to the user. Ask.
 
 ## Hinges (all-printed)
 - Pin diameter 8 mm is a good default. Body (fixed) knuckle bore = pin + 0.15 mm (press fit);
@@ -34,6 +70,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   stand it up. Standing it up keeps it round; print **head-down** (a wider head = the tower's
   base), wide brim, slowed outer wall. Caveat: a very tall pin (aspect > ~15:1) can topple —
   fallback is a round pin lying flat **on a raft**.
+- **Folding things: model them folded, then sweep.** Check for overlaps at every working position, while
+  opening and while the pins slide in, not only in the final pose. (From a folding stand
+  that passes these checks but has not been printed, so its joint fit is unproven.)
 - Give a pin's retaining head the SAME height as the rod (a box, not a fat cylinder) so it lies
   flush — a taller head props the rod into a floating cantilever the slicer rejects.
 
@@ -56,7 +95,20 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - If a part detaches mid-print it can dislodge the nozzle sock: pause, clear debris, reseat the
   sock before resuming.
 
+## PLA in use, and long prints
+- PLA softens at about 55-60 °C. Say so for anything near hot drinks, a dishwasher or a parked car.
+- For PLA in an enclosed printer, open the door or lid. Bambu Studio warns when the bed is hotter than
+  the filament's softening point.
+- **Split long jobs into plates.** One 15-hour plate and four plates of 2-7 hours took about the same time, but a
+  failure on the second costs one plate. Put tall, thin or supported parts on plates that run while someone is around.
+- **Clear leftover strands before every print.** They turned up on the plate twice between prints; the nozzle can
+  drag one into the first layer.
+- Ask what is scarce. For one user 18 g of support was nothing and an extra hour mattered. Another
+  time a 600 g spool decided which parts got which colour. Default ironing added hours; `ironing_speed 60` with
+  `ironing_spacing 0.2` kept it affordable.
+
 ## Supports — decide per PART, by geometry
+- Supports are fine when the user accepts them. Avoiding them is a goal only if it saves time or finish.
 - Check where the part actually sits AFTER its print-orientation transform — don't assume. A flat
   panel with a centred hinge barrel gets propped a few mm off the bed by the barrel → the panel
   floats → support ON. The same barrel placed above the slab → slab lands on the bed → support OFF.

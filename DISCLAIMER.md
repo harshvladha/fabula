@@ -11,7 +11,8 @@ printer — on another. **Review and adapt every setting for your own printer, n
 filament** before printing. If a setting looks wrong for your machine, change it.
 
 ## Always verify before printing
-These tools generate files without running your slicer. **Open every generated file in your own
+These tools generate files without running your slicer, and the optional checker only proves that a
+file slices. **Open every generated file in your own
 slicer and sanity-check it** — geometry on the plate, correct filament/colour mapping, supports,
 brim, first layer, and estimated result — before you hit print. Do not assume a file is
 "print-ready" just because it was generated.
