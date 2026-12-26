@@ -37,7 +37,7 @@ def cyl_x(x0,x1,yc,zc,r,seg=SEG):
     cy,cz=_ring(r,seg); V=[(x0,yc+cy[i],zc+cz[i]) for i in range(seg)]+[(x1,yc+cy[i],zc+cz[i]) for i in range(seg)]
     F=[]
     for i in range(seg):
-        j=(i+1)%seg; F+=[(i,seg+i,seg+j),(i,seg+j,j)]
+        j=(i+1)%seg; F+=[(i,seg+j,seg+i),(i,j,seg+j)]
     c0=len(V); V.append((x0,yc,zc)); c1=len(V); V.append((x1,yc,zc))
     for i in range(seg):
         j=(i+1)%seg; F+=[(c0,j,i),(c1,seg+i,seg+j)]
@@ -47,7 +47,7 @@ def cyl_y(y0,y1,xc,zc,r,seg=SEG):
     cx,cz=_ring(r,seg); V=[(xc+cx[i],y0,zc+cz[i]) for i in range(seg)]+[(xc+cx[i],y1,zc+cz[i]) for i in range(seg)]
     F=[]
     for i in range(seg):
-        j=(i+1)%seg; F+=[(i,seg+j,seg+i),(i,j,seg+j)]
+        j=(i+1)%seg; F+=[(i,seg+i,seg+j),(i,seg+j,j)]
     c0=len(V); V.append((xc,y0,zc)); c1=len(V); V.append((xc,y1,zc))
     for i in range(seg):
         j=(i+1)%seg; F+=[(c0,i,j),(c1,seg+j,seg+i)]

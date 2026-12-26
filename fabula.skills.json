@@ -24,7 +24,7 @@
       "references": ["references/printability.md", "references/gotchas.md"],
       "dependencies": ["python>=3.8", "numpy"],
       "tested_printer": "Bambu Lab P2S (0.4mm, AMS)",
-      "status": "field-tested on one project (door-hung basket); community validation welcome"
+      "status": "field-tested on one project (door-hung basket); cylinder winding fix validated with synthetic mesh/STL tests only, no slicer or hardware test; community validation welcome"
     },
     {
       "name": "image-to-3d",
