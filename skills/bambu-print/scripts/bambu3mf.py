@@ -36,12 +36,16 @@ NS=('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
 # Set to a size in mm to paint the seam on the front-left corner of every part written (None: no paint).
 # A skirt ends at that corner, so the outline of a large part then starts next to it, not across the plate.
 SEAM_CORNER=None
-def _mesh_xml(V,F):
+def _mesh_xml(V,F,end=None):
     vs=''.join('<vertex x="%.6f" y="%.6f" z="%.6f"/>'%(x,y,z) for x,y,z in V)
     seam=lambda t: False
     if SEAM_CORNER:
         x0=min(v[0] for v in V)+SEAM_CORNER; y0=min(v[1] for v in V)+SEAM_CORNER
         near=[v[0]<x0 and v[1]<y0 for v in V]
+        seam=lambda t: near[t[0]] and near[t[1]] and near[t[2]]
+    if end:
+        ys=[v[1] for v in V]; lim=min(ys)+2 if end=='front' else max(ys)-2
+        near=[y<lim if end=='front' else y>lim for y in ys]
         seam=lambda t: near[t[0]] and near[t[1]] and near[t[2]]
     ts=''.join('<triangle v1="%d" v2="%d" v3="%d"%s/>'%(*t,' paint_seam="4"' if seam(t) else '') for t in F)
     return '<mesh><vertices>%s</vertices><triangles>%s</triangles></mesh>'%(vs,ts)
@@ -75,7 +79,8 @@ FILAMENT_OVERRIDES = {
 
 # The template's slots 3-4 are ASA: density, flow, cooling and speed limits, not only temperatures.
 # Set to 1 (or 2) when every slot holds the same material, so all slots copy that slot's values
-# (FILAMENT_OVERRIDES included).
+# (FILAMENT_OVERRIDES included, except PER_SLOT: each slot keeps its own colour and filament name).
+PER_SLOT = {"filament_colour","filament_multi_colour","filament_settings_id","filament_ids","filament_vendor"}
 UNIFORM_SLOT = None
 
 def _same_material(j, slot):
@@ -96,7 +101,7 @@ def _project_settings(extra=None):
     ov=dict(OVERRIDES)
     if extra: ov.update(extra)
     j.update(ov)
-    for k,v in FILAMENT_OVERRIDES.items(): j[k]=[v[UNIFORM_SLOT-1]]*len(v) if UNIFORM_SLOT else list(v)
+    for k,v in FILAMENT_OVERRIDES.items(): j[k]=[v[UNIFORM_SLOT-1]]*len(v) if UNIFORM_SLOT and k not in PER_SLOT else list(v)
     # Bambu re-derives any key NOT registered in different_settings_to_system from the base
     # preset on load. Slot 0 = process; slots 1..N = per-filament. Register BOTH kinds.
     dss=j.get("different_settings_to_system")
@@ -117,9 +122,19 @@ def _project_settings(extra=None):
     j["different_settings_to_system"]=dss
     return json.dumps(j, indent=1)
 
+def zigzag(containers):
+    """Alternate the starting end, so each long part starts where the one before it finished and the
+    nozzle never crosses the plate on layer 1. Bambu prints a row of objects from right to left."""
+    for r,c in enumerate(reversed(containers)): c['end']='front' if r%2==0 else 'back'
+    return containers
+
 def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overrides=None):
     """containers: [{'name':str, 'parts':[(part_name, V, F, extruder_1based)]}]
-       Geometry is auto-centred; objects are arranged along X at plate centre."""
+       Geometry is auto-centred; objects are arranged along X at plate centre.
+       Optional 'end': 'front' or 'back' starts the outline and the floor lines at that end of the
+       part. For rows of long parts use zigzag(): the floor always finishes at the other end.
+       Optional 'pos': (x, y) of the part's centre on the plate, instead of the automatic row.
+       Optional 'infill': floor line direction in degrees for this part."""
     import numpy as np
 
     # ---- centre each container's geometry; compute plate placements (centres) ----
@@ -135,6 +150,7 @@ def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overr
     centres=[]
     for _,_,s in prepped:
         centres.append((curx+s[0]/2.0, BED/2.0, s[2]/2.0)); curx+=s[0]+gap
+    centres=[(*c['pos'],m[2]) if 'pos' in c else m for c,m in zip(containers,centres)]
 
     # ---- build all XML pieces ----
     subfiles={}; model_rels=[]; res_objs=[]; items=[]
@@ -153,7 +169,7 @@ def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overr
         for idx,(pname,V,F,ext) in enumerate(parts):
             pid=pids[idx]
             hexpfx='%04x%04x'%(fileno,idx)
-            part_xml.append('<object id="%d" p:UUID="%s%s" type="model">%s</object>'%(pid,hexpfx,SUBOBJ_SFX,_mesh_xml(V,F)))
+            part_xml.append('<object id="%d" p:UUID="%s%s" type="model">%s</object>'%(pid,hexpfx,SUBOBJ_SFX,_mesh_xml(V,F,containers[k-1].get('end'))))
             comp_list.append('<component p:path="/%s" objectid="%d" p:UUID="%s%s" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>'%(sub,pid,hexpfx,COMP_SFX))
             part_ms.append('<part id="%d" subtype="normal_part">'
                            '<metadata key="name" value="%s"/>'
@@ -170,8 +186,11 @@ def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overr
         cx,cy,cz=centres[k-1]
         items.append('<item objectid="%d" p:UUID="%08d%s" transform="1 0 0 0 1 0 0 0 1 %.6f %.6f %.6f" printable="1"/>'%(cid,cid,ITEM_SFX,cx,cy,cz))
         total_faces=sum(len(F) for _,_,F,_ in parts)
-        ms_objects.append('<object id="%d"><metadata key="name" value="%s"/><metadata key="extruder" value="%d"/>'
-                          '<metadata face_count="%d"/>%s</object>'%(cid,name,parts[0][3],total_faces,''.join(part_ms)))
+        end=containers[k-1].get('end')
+        ang=containers[k-1].get('infill', {'front':45,'back':225}.get(end))
+        own='<metadata key="infill_direction" value="%s"/>'%ang if ang is not None else ''
+        ms_objects.append('<object id="%d"><metadata key="name" value="%s"/><metadata key="extruder" value="%d"/>%s'
+                          '<metadata face_count="%d"/>%s</object>'%(cid,name,parts[0][3],own,total_faces,''.join(part_ms)))
         ms_instances.append('<model_instance><metadata key="object_id" value="%d"/><metadata key="instance_id" value="0"/>'
                             '<metadata key="identify_id" value="%d"/></model_instance>'%(cid,60+cid*5))
         asm_items.append('<assemble_item object_id="%d" instance_id="0" transform="1 0 0 0 1 0 0 0 1 %.6f %.6f %.6f" offset="0 0 0" />'%(cid,cx,cy,cz))
