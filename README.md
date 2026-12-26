@@ -94,7 +94,7 @@ sliced, not printed yet). Rules that are only calculated say so.
 ## Repository map
 
 ```
-skills/bambu-print/     SKILL.md, scripts (geom, bambu3mf, check_3mf), references
+skills/bambu-print/     SKILL.md, scripts (geom, bambu3mf, check_3mf, test_geom), references
 skills/image-to-3d/     SKILL.md, scripts (trace, mesh, solids, text), reference
 fabula.skills.json      machine-readable index of the skills
 AGENTS.md               how an AI agent should use and extend this repo

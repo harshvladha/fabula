@@ -3,6 +3,11 @@
 Design the geometry so it prints cleanly the first time. These rules came from real failures.
 
 ## Geometry
+- **Cylinder face winding.** `geom.cyl_x` and `geom.cyl_y` orient both side walls and caps
+  outward for positive radii, increasing axis bounds, and at least three facets. Adjacent
+  triangles traverse each shared edge in opposite directions, as required by the
+  [3MF mesh orientation rules](https://github.com/3MFConsortium/spec_core/blob/master/3MF%20Core%20Specification.md#41-meshes).
+  Run the self-test in `scripts/test_geom.py` before exporting; slicer verification is still required.
 - **No tiny standalone posts/columns.** A 3×3 mm pillar that only touches its neighbours at an
   edge prints as a disconnected island (the slicer starts it in mid-air). Fuse features with a
   real face overlap, or don't add them.

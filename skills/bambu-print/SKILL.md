@@ -44,6 +44,11 @@ overlapping positive solids, so you never need boolean CSG. For holes/vents, com
 out of positive pieces that leave the gap (diamond lattice) rather than subtracting.
 If a Blender MCP is available, it's fine to model there instead — the export step is the same.
 
+Run `python skills/bambu-print/scripts/test_geom.py` from the repository root for the
+offline cylinder self-test (NumPy required). It checks outward face winding, shared edges,
+polygonal volume, and binary STL normals for `cyl_x` and `cyl_y`. This checks synthetic
+geometry only; it does not verify slicing, printer settings, or a physical print.
+
 ### 2. Split into per-part meshes and orient each flat
 One printable part per file, pre-oriented flat and (ideally) support-free. Multi-colour parts
 (e.g. raised lettering on a body) are **separate meshes** grouped as parts of one container.
