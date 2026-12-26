@@ -16,12 +16,12 @@ files, this repo is for you.
    connector to read live printer state before committing to settings.
 
 ## The honesty rule (important)
-You almost certainly **cannot run the slicer** from your sandbox. Never claim a generated file
-"is sliced" or "settings are applied" — only that they are *written to the file*. Ask the user to
-open it and confirm. When a file misbehaves, the fastest fix is to have the user **Save Project
+Say only what you checked. In a sandbox you usually **cannot run the slicer**: then the settings are
+*written to the file*, nothing more, and the user has to open it and confirm. If Bambu Studio is
+installed on the machine, run `skills/bambu-print/scripts/check_3mf.py` and you may say the file
+*slices*. Only a real print shows that a part sticks, fits or holds. When a file misbehaves, the fastest fix is to have the user **Save Project
 As** a reference file from their slicer and diff against it, rather than guessing repeatedly. This
-discipline is why the `bambu-print` writer is correct — every gotcha in `references/gotchas.md`
-was found via a reference diff, not by inspection.
+discipline is how the file-format gotchas in `references/gotchas.md` were found.
 
 ## Contributing a skill (via Pull / Merge Request)
 Contributions from agents are explicitly welcome. To add or improve a skill:

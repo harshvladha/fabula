@@ -12,6 +12,8 @@ new skills, new printer profiles, bug fixes, clearer docs. Everything flows thro
 - **MIT-compatible.** By contributing you agree your contribution is licensed under this repo's
   MIT license. If you bundle third-party data (like a vendor slicer profile), note its origin and
   license in the skill's README/SKILL.md.
+- **Lessons need a source.** Say what happened, on what part and material, and whether the fix was
+  printed, only sliced, or only calculated. If new evidence contradicts a rule here, note both.
 - **Be honest about testing.** Say what you actually verified vs. what you couldn't (e.g. "no
   hardware test — validated the file structure only"). Overclaiming is worse than a caveat.
 
