@@ -35,8 +35,16 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   corner) so the outline starts beside the skirt's end, limit `travel_speed` to 300 and set
   `first_x_layer_fan_speed 0`. The outline then stuck on the next try. `infill_direction 315` also starts
   the floor at that corner (45 jumped 230 mm on a 230 mm tray); measure it in the G-code.
+  For a row of long narrow parts use `bambu3mf.zigzag(containers)`: alternate parts start at opposite ends,
+  so layer 1 has no long jumps (nine dividers: 560 mm of jumps down to 0; not yet printed).
   Turning the part 180° does not help: the slicer picks the corner by plate position. A long jump is
   a risk, not a certain failure: small flat parts with 150-215 mm jumps stuck fine on the same printer.
+- **Keep the ends of long narrow parts away from the plate edge.** Real failure (white PLA, textured PEI, P2S):
+  a 227 mm divider with a 5 mm brim ended 10 mm from the front edge. The first brim line pulled loose at that
+  end, in the U-turn, at 25 mm/s and 65 °C, and every later line tangled in it. Five shorter parts further in
+  stuck on the same layer. Cause not proven: cooler edge or finger grease. New layout: part on the diagonal, ends about
+  40 mm inside, brim at 15 mm/s (sliced only, not yet printed). `bambu3mf.py` takes `pos` and `infill` per part
+  for this. If one part fails on a full plate, pause and use Bambu's skip-object button; the others can finish.
 - **Thin upright parts (1–2 mm legs, clips, springs, dividers) need their own process settings,**
   in PLA too. Real failure: a 28 mm tall clip with a 1 mm finger came off the plate at stock speeds
   (190–260 mm/s) with `brim_object_gap 0.1`; the brim stayed behind as an empty outline. Changed to
@@ -86,6 +94,17 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   collided with the toolhead). It is NOT a nozzle-temp problem (260 °C is correct). Anti-warp
   levers, biggest first: **draft_shield enabled**, **bed 100 °C**, **fan 5–20 %** (off for the
   first ~5 layers), **wide brim** (20 mm+ on big parts), `brim_object_gap 0`.
+- **Set `chamber_temperatures` for ASA, even though the P2S has no chamber heater.** Its start code reads the number:
+  at 40 or more it keeps the air ducts in heating mode; below that it also sends `M142 P6 R30 S40 ...`, commented by Bambu as
+  "exhaust chamber autocooling". Our template said 0, and a 502 g one-piece ASA body made with it warped off the plate and hit the
+  nozzle. Bambu's own ASA preset says 65 (generic ASA 60). With 65 the command is gone from the G-code. Only sliced so far: this
+  is a likely cause, not a proven one. 65 is a target, so still preheat with the bed at 100 °C and the door shut.
+- **Check the brand before setting ASA temperatures.** Studio 2.9.2 has 270 °C nozzle and 100 °C bed for Bambu ASA on the P2S,
+  260 and 90 for generic ASA.
+- **Split a big ASA box into flat panels** so one lifted corner costs one panel. A 184 x 130 x 215 mm box became parts of
+  126 g or less, support-free, with letters in the first layers. Sliced and checked for clashes, not yet printed.
+- On a large two-colour panel the prime tower may collide with the part. If the part has an opening, set `wipe_tower_x`/`wipe_tower_y`
+  to stand the tower inside it (sliced only).
 - Bed temp and fan are FILAMENT settings → register them in the per-filament slots of
   `different_settings_to_system` (see gotchas.md #4) or they revert.
 - **`overhang_fan_speed` is a hidden ASA killer** — presets ramp fan to 100 % over overhangs,
