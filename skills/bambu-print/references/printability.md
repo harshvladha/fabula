@@ -78,6 +78,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **Test the fit with a small piece first.** A 26-minute slot proved the joint before a 6.6-hour print.
   Better still, make the first real part the test, in its final colour, so nothing is thrown away. Let it cool
   before judging: warm plastic fits differently.
+- **A springy watch cuff that worked first time (PLA, printed, one watch tried):** an open C, 1.8 mm thick and 52 mm
+  wide, with an oval outline 62 x 43 mm, 172 mm around if it were closed, and a 24 mm opening. It is printed standing
+  on its side, so it bends along the layers. The calculated bending strain is about 0.4 %. Long-term grip is not known yet.
 - **Explain how it holds.** "It slides into a slot" and "it clicks" are different products to the user. Ask.
 
 ### Check every joint before the first print
