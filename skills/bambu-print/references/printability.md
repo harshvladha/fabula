@@ -80,6 +80,19 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   before judging: warm plastic fits differently.
 - **Explain how it holds.** "It slides into a slot" and "it clicks" are different products to the user. Ask.
 
+### Check every joint before the first print
+From a drawer organizer in PLA, where one printed insert turned out loose after eight copies were made. The causes were
+found by calculation; the corrected part has not been printed yet.
+
+- **Push each part against its neighbours in the assembled model** and note the free play in each direction. An overlap
+  check alone passes a part that is far too loose. Here most joints had about 0.25 mm each way and the bad one 0.47 mm.
+- **A part used in several places needs a check in each place.** The space beside a wall was 0.8 mm longer than the space
+  between two dividers, and one insert length served both.
+- **Check that grooves on opposite sides line up.** They were 0.4 mm out of step, so an insert sized only from the gap
+  between them would have jammed.
+- **Trace each real-world size to its source.** A size converted from inches, or read once, can be off by more than the
+  spare room in the design. Measure in mm at three places each way, and measure the objects the part has to hold.
+
 ## Hinges (all-printed)
 - Pin diameter 8 mm is a good default. Body (fixed) knuckle bore = pin + 0.15 mm (press fit);
   moving knuckle bore = pin + 0.45 mm (free rotation).
