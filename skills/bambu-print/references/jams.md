@@ -1,8 +1,8 @@
 # Clearing a jam: "extrusion motor is overloaded" (Bambu P2S, PLA)
 
-From one jam, cleared by a first-time owner. Filament flowed again in a load test afterwards; no print had been
-run on the cleared nozzle when this was written. What started it is not proven (a stuck spool came just before;
-heat creeping up the nozzle is a guess). Read Bambu's own pages first, they have photos:
+From one jam, cleared by a first-time owner. Filament flowed again in a load test, and the next print passed flow
+calibration and completed its first layer, the stage where the jam had stopped it. That print was still running when this was
+written. What started the jam is not proven (a stuck spool came just before; heat creeping up the nozzle is a guess). Read Bambu's own pages first, they have photos:
 [overload](https://wiki.bambulab.com/en/p2s/extruder-motor-overload),
 [extruder cleaning](https://wiki.bambulab.com/en/p2s/maintenance/extruder-cleaning-guide),
 [nozzle unclogging](https://wiki.bambulab.com/en/p2s/maintenance/cold-pull-maintenance-hotend).
@@ -17,6 +17,8 @@ There can be more than one plug. Here there were two, and clearing the first did
 | Needle goes in from below, a drop oozes, still no flow | plug in the **cool upper part** of the nozzle |
 
 - Purging must push plastic out even with no print running. "Load finished" with no error is not proof: look for it.
+- Freeing the stuck spool was not enough. The filament loaded again without an error, then the overload came back before
+  the first layer. Test the flow before you restart a print.
 - Clicking with no flow: press Stop. Repeated Retry or Load grinds the filament.
 
 ## The mistake to avoid

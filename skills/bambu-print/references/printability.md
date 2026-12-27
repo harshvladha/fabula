@@ -33,17 +33,24 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   at one corner and the outline started at the opposite one, 290 mm away. The nozzle oozes on such a
   jump and the new line starts weak. Set `bambu3mf.SEAM_CORNER` (paints the seam at the front-left
   corner) so the outline starts beside the skirt's end, limit `travel_speed` to 300 and set
-  `first_x_layer_fan_speed 0`. The outline then stuck on the next try. `infill_direction 315` also starts
-  the floor at that corner (45 jumped 230 mm on a 230 mm tray); measure it in the G-code.
+  `first_x_layer_fan_speed 0`. The outline then stuck on the next try and the whole tray printed well.
+  `infill_direction 315` also starts the floor at that corner; measure it in the G-code. This part is only sliced: the
+  tray that printed still used 45, and its floor stuck after a 230 mm jump at 300 mm/s.
   For a row of long narrow parts use `bambu3mf.zigzag(containers)`: alternate parts start at opposite ends,
   so layer 1 has no long jumps (nine dividers: 560 mm of jumps down to 0; not yet printed).
   Turning the part 180° does not help: the slicer picks the corner by plate position. A long jump is
   a risk, not a certain failure: small flat parts with 150-215 mm jumps stuck fine on the same printer.
+- **When the slicer picks the start itself (sliced only, laptop stand parts).** Painted seams work only on the real
+  layer-1 outline: points slightly off it were ignored, so snap them to the outline of the sliced layer. On a honeycomb tray the
+  slicer always began in the middle. A loose dot, 6 mm wide and one layer thick, in the cell nearest the centre now takes
+  the 153 mm jump, and the tray starts 8 mm from it. `check_3mf.py` still warns, because it also counts the jump to the dot.
 - **Keep the ends of long narrow parts away from the plate edge.** Real failure (white PLA, textured PEI, P2S):
   a 227 mm divider with a 5 mm brim ended 10 mm from the front edge. The first brim line pulled loose at that
   end, in the U-turn, at 25 mm/s and 65 °C, and every later line tangled in it. Five shorter parts further in
   stuck on the same layer. Cause not proven: cooler edge or finger grease. New layout: part on the diagonal, ends about
-  40 mm inside, brim at 15 mm/s (sliced only, not yet printed). `bambu3mf.py` takes `pos` and `infill` per part
+  40 mm inside, brim at 15 mm/s. **Update:** with this layout the brim stuck twice. The first of those runs stopped when the
+  filament jammed (jams.md). The second had a freshly cleaned plate, and the whole first layer went down flat from end to end. The
+  finished part is not confirmed yet, and position, speed and cleaning all changed, so we cannot say which one helped. `bambu3mf.py` takes `pos` and `infill` per part
   for this. If one part fails on a full plate, pause and use Bambu's skip-object button; the others can finish.
 - **Thin upright parts (1–2 mm legs, clips, springs, dividers) need their own process settings,**
   in PLA too. Real failure: a 28 mm tall clip with a 1 mm finger came off the plate at stock speeds
@@ -56,6 +63,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   leans further or suddenly gets thicker, such as a socket at its tip. Steeper branches and a long tapered
   flare cut the support Bambu Studio wanted from 18 g to 0 g at its normal setting. Rounding the thin
   ridges on the underside made it worse. The printed tree still had supports on as a safety net.
+- **Shallow trays: one 0.6 mm wall line can be enough.** `wall_loops 1`, `outer_wall_line_width 0.6`, 15 % gyroid and 4 bottom
+  layers cut a 231 x 186 x 40 mm PLA tray with 1.6 mm fluted walls from 6 h 37 and 197 g (three wall loops) to 3 h 59 and 154 g,
+  both slicer figures. The lighter version printed well. Its strength in use is not tested. For big boxes keep the thicker walls above.
 - **Pretty flat parts: colour by height.** Full layers of one colour, then another, need only one change
   per colour boundary for the whole plate. A 4.2 mm two-tone coaster with raised veins needed two changes for three
   coasters. Print it flat, face up, with ironing on the top; the back takes the plate's texture.
