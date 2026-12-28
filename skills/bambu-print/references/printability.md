@@ -36,6 +36,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   `first_x_layer_fan_speed 0`. The outline then stuck on the next try and the whole tray printed well.
   `infill_direction 315` also starts the floor at that corner; measure it in the G-code. This part is only sliced: the
   tray that printed still used 45, and its floor stuck after a 230 mm jump at 300 mm/s.
+  On a rounded corner make `SEAM_CORNER` larger than the corner radius: only triangles fully inside that square are
+  painted. On 5 mm corners a value of 2 painted no wall, and four PLA trays still had 166-221 mm jumps before a layer-1
+  wall. A value of 9 cut that to 5-6 mm (sliced only, not printed).
   For a row of long narrow parts use `bambu3mf.zigzag(containers)`: alternate parts start at opposite ends,
   so layer 1 has no long jumps (nine dividers: 560 mm of jumps down to 0; not yet printed).
   Turning the part 180° does not help: the slicer picks the corner by plate position. A long jump is
