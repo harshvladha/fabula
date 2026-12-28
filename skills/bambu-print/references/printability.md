@@ -72,6 +72,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   Pick the wall thickness to match: with these settings four PLA boxes with flat 1.8 mm walls took more plastic than the
   same boxes with decorative flutes (508 g against 482 g of wall). At 1.2 mm, two 0.6 mm lines, they
   took 377 g. Slicer figures only; strength of 1.2 mm walls up to 100 mm tall is not tested.
+  For light drawer boxes, model a two-line wall at the width two lines really cover, about 2 x line width - 0.04 mm at 0.2 mm
+  layers: 0.86 mm for 0.45 mm lines. A 0.84 mm wall with 0.42 mm lines used the same plastic as a 0.80 mm one, which points to a hairline gap.
+  0.86 mm walls and a 1.0 mm floor (from 1.6) cut a five-piece set from 741 g to 485 g (sliced only, not printed).
 - **Pretty flat parts: colour by height.** Full layers of one colour, then another, need only one change
   per colour boundary for the whole plate. A 4.2 mm two-tone coaster with raised veins needed two changes for three
   coasters. Print it flat, face up, with ironing on the top; the back takes the plate's texture.
