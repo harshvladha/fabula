@@ -69,6 +69,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **Shallow trays: one 0.6 mm wall line can be enough.** `wall_loops 1`, `outer_wall_line_width 0.6`, 15 % gyroid and 4 bottom
   layers cut a 231 x 186 x 40 mm PLA tray with 1.6 mm fluted walls from 6 h 37 and 197 g (three wall loops) to 3 h 59 and 154 g,
   both slicer figures. The lighter version printed well. Its strength in use is not tested. For big boxes keep the thicker walls above.
+  Pick the wall thickness to match: with these settings four PLA boxes with flat 1.8 mm walls took more plastic than the
+  same boxes with decorative flutes (508 g against 482 g of wall). At 1.2 mm, two 0.6 mm lines, they
+  took 377 g. Slicer figures only; strength of 1.2 mm walls up to 100 mm tall is not tested.
 - **Pretty flat parts: colour by height.** Full layers of one colour, then another, need only one change
   per colour boundary for the whole plate. A 4.2 mm two-tone coaster with raised veins needed two changes for three
   coasters. Print it flat, face up, with ironing on the top; the back takes the plate's texture.
