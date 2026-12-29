@@ -91,8 +91,10 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   wide, with an oval outline 62 x 43 mm, 172 mm around if it were closed, and a 24 mm opening. It is printed standing
   on its side, so it bends along the layers. The calculated bending strain is about 0.4 %. Long-term grip is not known yet.
 - **Give a slide-down dovetail a floor.** Two PLA trays joined by vertical dovetails open at both ends slid apart when
-  lifted: the joint held them sideways only. At 0.35 mm clearance per side it was also slightly loose (printed, one pair). The fix is a 0.6 mm floor under each pocket, a 1.2 mm sloped catch on the thin wall just above
-  the tongue, and 0.25 mm clearance. The fix is only sliced, not printed. A floor lifts the mating part by its thickness.
+  lifted: the joint held them sideways only. At 0.35 mm clearance per side it was also slightly loose (printed, one pair).
+  The fix is a 0.6 mm floor under each pocket and 0.25 mm clearance; it is only sliced, not printed. The floor lifts the
+  mating part by its thickness, and holds only when the pair is lifted by the part with the pockets. Think twice before
+  adding a click catch just above the pocket: the wall there is stiffened by the pocket sides and may not flex enough.
 - **Explain how it holds.** "It slides into a slot" and "it clicks" are different products to the user. Ask.
 
 ### Check every joint before the first print
