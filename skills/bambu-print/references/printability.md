@@ -36,6 +36,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
   `first_x_layer_fan_speed 0`. The outline then stuck on the next try and the whole tray printed well.
   `infill_direction 315` also starts the floor at that corner; measure it in the G-code. This part is only sliced: the
   tray that printed still used 45, and its floor stuck after a 230 mm jump at 300 mm/s.
+  On a rounded corner make `SEAM_CORNER` larger than the corner radius: only triangles fully inside that square are
+  painted. On 5 mm corners a value of 2 painted no wall, and four PLA trays still had 166-221 mm jumps before a layer-1
+  wall. A value of 9 cut that to 5-6 mm (sliced only, not printed).
   For a row of long narrow parts use `bambu3mf.zigzag(containers)`: alternate parts start at opposite ends,
   so layer 1 has no long jumps (nine dividers: 560 mm of jumps down to 0; not yet printed).
   Turning the part 180° does not help: the slicer picks the corner by plate position. A long jump is
@@ -66,6 +69,12 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **Shallow trays: one 0.6 mm wall line can be enough.** `wall_loops 1`, `outer_wall_line_width 0.6`, 15 % gyroid and 4 bottom
   layers cut a 231 x 186 x 40 mm PLA tray with 1.6 mm fluted walls from 6 h 37 and 197 g (three wall loops) to 3 h 59 and 154 g,
   both slicer figures. The lighter version printed well. Its strength in use is not tested. For big boxes keep the thicker walls above.
+  Pick the wall thickness to match: with these settings four PLA boxes with flat 1.8 mm walls took more plastic than the
+  same boxes with decorative flutes (508 g against 482 g of wall). At 1.2 mm, two 0.6 mm lines, they
+  took 377 g. Slicer figures only; strength of 1.2 mm walls up to 100 mm tall is not tested.
+  For light drawer boxes, model a two-line wall at the width two lines really cover, about 2 x line width - 0.04 mm at 0.2 mm
+  layers: 0.86 mm for 0.45 mm lines. A 0.84 mm wall with 0.42 mm lines used the same plastic as a 0.80 mm one, which points to a hairline gap.
+  0.86 mm walls and a 1.0 mm floor (from 1.6) cut a five-piece set from 741 g to 485 g (sliced only, not printed).
 - **Pretty flat parts: colour by height.** Full layers of one colour, then another, need only one change
   per colour boundary for the whole plate. A 4.2 mm two-tone coaster with raised veins needed two changes for three
   coasters. Print it flat, face up, with ironing on the top; the back takes the plate's texture.
@@ -81,6 +90,11 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **A springy watch cuff that worked first time (PLA, printed, one watch tried):** an open C, 1.8 mm thick and 52 mm
   wide, with an oval outline 62 x 43 mm, 172 mm around if it were closed, and a 24 mm opening. It is printed standing
   on its side, so it bends along the layers. The calculated bending strain is about 0.4 %. Long-term grip is not known yet.
+- **Give a slide-down dovetail a floor.** Two PLA trays joined by vertical dovetails open at both ends slid apart when
+  lifted: the joint held them sideways only. At 0.35 mm clearance per side it was also slightly loose (printed, one pair).
+  The fix is a 0.6 mm floor under each pocket and 0.25 mm clearance; it is only sliced, not printed. The floor lifts the
+  mating part by its thickness, and holds only when the pair is lifted by the part with the pockets. Think twice before
+  adding a click catch just above the pocket: the wall there is stiffened by the pocket sides and may not flex enough.
 - **Explain how it holds.** "It slides into a slot" and "it clicks" are different products to the user. Ask.
 
 ### Check every joint before the first print
@@ -111,7 +125,7 @@ found by calculation; the corrected part has not been printed yet.
   flush — a taller head props the rod into a floating cantilever the slicer rejects.
 
 ## Mounts
-- T-slot / dovetail: sliding clearance ~0.4 mm; always print a small fit-test coupon first.
+- T-slot / dovetail: sliding clearance ~0.4 mm (0.35 mm per side was slightly loose on one PLA pair); always print a small fit-test coupon first.
 - French-cleat / T-slot mounts should positively capture (a wide head that can't pass the narrow
   mouth), not just rest two faces together.
 

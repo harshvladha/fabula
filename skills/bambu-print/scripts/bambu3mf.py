@@ -34,6 +34,7 @@ NS=('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
     'requiredextensions="p"')
 
 # Set to a size in mm to paint the seam on the front-left corner of every part written (None: no paint).
+# On a rounded corner use more than its radius, or nothing gets painted.
 # A skirt ends at that corner, so the outline of a large part then starts next to it, not across the plate.
 SEAM_CORNER=None
 def _mesh_xml(V,F,end=None):
