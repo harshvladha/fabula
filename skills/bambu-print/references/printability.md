@@ -90,6 +90,9 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **A springy watch cuff that worked first time (PLA, printed, one watch tried):** an open C, 1.8 mm thick and 52 mm
   wide, with an oval outline 62 x 43 mm, 172 mm around if it were closed, and a 24 mm opening. It is printed standing
   on its side, so it bends along the layers. The calculated bending strain is about 0.4 %. Long-term grip is not known yet.
+- **Give a slide-down dovetail a floor.** Two PLA trays joined by vertical dovetails open at both ends slid apart when
+  lifted: the joint held them sideways only. At 0.35 mm clearance per side it was also slightly loose (printed, one pair). The fix is a 0.6 mm floor under each pocket, a 1.2 mm sloped catch on the thin wall just above
+  the tongue, and 0.25 mm clearance. The fix is only sliced, not printed. A floor lifts the mating part by its thickness.
 - **Explain how it holds.** "It slides into a slot" and "it clicks" are different products to the user. Ask.
 
 ### Check every joint before the first print
@@ -120,7 +123,7 @@ found by calculation; the corrected part has not been printed yet.
   flush — a taller head props the rod into a floating cantilever the slicer rejects.
 
 ## Mounts
-- T-slot / dovetail: sliding clearance ~0.4 mm; always print a small fit-test coupon first.
+- T-slot / dovetail: sliding clearance ~0.4 mm (0.35 mm per side was slightly loose on one PLA pair); always print a small fit-test coupon first.
 - French-cleat / T-slot mounts should positively capture (a wide head that can't pass the narrow
   mouth), not just rest two faces together.
 
