@@ -79,7 +79,7 @@ FILAMENT_OVERRIDES = {
 
 # The template's slots 3-4 are ASA: density, flow, cooling and speed limits, not only temperatures.
 # Set to 1 (or 2) when every slot holds the same material, so all slots copy that slot's values
-# (FILAMENT_OVERRIDES included, except PER_SLOT: each slot keeps its own colour and filament name).
+# (FILAMENT_OVERRIDES included, except PER_SLOT: colours and names you set there stay per slot).
 PER_SLOT = {"filament_colour","filament_multi_colour","filament_settings_id","filament_ids","filament_vendor"}
 UNIFORM_SLOT = None
 
