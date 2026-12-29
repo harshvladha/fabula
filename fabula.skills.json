@@ -20,12 +20,12 @@
         "check what a .3mf will really print before sending it"
       ],
       "keywords": ["3d printing","fdm","bambu lab","bambu studio","p2s","3mf","stl","slicer","ams","multi-colour","asa","pla","petg","warping","supports","hinge","parametric","numpy geometry"],
-      "scripts": ["scripts/geom.py", "scripts/bambu3mf.py", "scripts/check_3mf.py", "scripts/test_geom.py"],
+      "scripts": ["scripts/geom.py", "scripts/bambu3mf.py", "scripts/check_3mf.py", "scripts/test_geom.py", "scripts/test_3mf.py"],
       "data": ["scripts/project_settings_template.json"],
       "references": ["references/printability.md", "references/gotchas.md"],
       "dependencies": ["python>=3.8", "numpy", "Bambu Studio (only for check_3mf.py)"],
       "tested_printer": "Bambu Lab P2S (0.4mm, AMS)",
-      "status": "writer and settings printed on a door-hung basket (ASA) and drawer organizer parts (PLA, still printing); design rules also from a printed bonsai coaster holder (PLA) and an unprinted folding laptop stand; check_3mf.py run on macOS with Bambu Studio 2.9.2; cylinder winding covered by test_geom.py (synthetic mesh/STL only); community validation welcome"
+      "status": "writer and settings printed on a door-hung basket (ASA) and drawer organizer parts (PLA, still printing); design rules also from a printed bonsai coaster holder (PLA) and an unprinted folding laptop stand; check_3mf.py run on macOS with Bambu Studio 2.9.2; cylinder winding covered by test_geom.py (synthetic mesh/STL only); XML label quoting covered by test_3mf.py (temporary archives only, no slicer or printer); community validation welcome"
     },
     {
       "name": "image-to-3d",
@@ -45,7 +45,7 @@
       "references": ["reference/PIPELINE.md", "reference/PLAYBOOK.md"],
       "dependencies": ["python>=3.8", "numpy", "potracer (pip; or clone tatarize/potrace + POTRACE_DIR)", "fontTools (only for textgeo.py font-outline extraction)"],
       "tested_printer": "Bambu Lab P2S (0.4mm, AMS)",
-      "status": "field-tested on one project (450mm calligraphic nameplate); scripts extracted from that session — community validation welcome"
+      "status": "field-tested on one project (450mm calligraphic nameplate); lightweight 3MF XML metadata quoting covered by ../bambu-print/scripts/test_3mf.py (temporary archives only, no slicer or printer); scripts extracted from that session — community validation welcome"
     }
   ]
 }

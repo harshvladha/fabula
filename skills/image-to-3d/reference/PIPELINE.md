@@ -146,6 +146,11 @@ project_settings.config** — embed settings as per-object metadata instead:
 Plus a `<plate>` block with a `<model_instance>`. Dedupe vertices via
 `np.unique(np.round(V,4), axis=0)`; drop degenerate triangles.
 
+`scripts/build_3mf.py` implements this lightweight export. Pass object names and metadata
+as plain text; the writer quotes XML attributes so `R&D` or `"front"` survive unchanged.
+The shared `skills/bambu-print/scripts/test_3mf.py` self-test checks temporary archives
+and XML round-trips only. Slicer acceptance and physical printing remain unverified.
+
 ## 8. Blender (MCP) visualization notes
 
 - `bpy.ops.wm.stl_import(filepath=...)` (4.x/5.x). Set scene unit_scale 0.001 (mm).

@@ -101,6 +101,10 @@ Rules learned the hard way (Bambu Studio flags violations as "non-manifold edges
   (ironing_type=top, wall_loops, sparse_infill_density, brim_type, …). Note a *partial*
   `Metadata/project_settings.config` is silently DISCARDED by Bambu Studio — per-object
   metadata survives, which is why this route works. Builder in `reference/PIPELINE.md` §7.
+- `scripts/build_3mf.py` accepts names and per-object settings as plain text and quotes them
+  for XML, including ampersands and quotation marks. From the repository root, run
+  `python skills/bambu-print/scripts/test_3mf.py` for the shared offline metadata self-test.
+  It checks archive/XML round-trips with synthetic geometry; slicing and printing are unverified.
 - Nameplate-class settings: 0.16 mm, 4 walls, 5 top shells, 15 % gyroid, no brim, no
   supports, textured PEI, ironing top surfaces 10 %/20 mm/s, elephant-foot 0.15,
   filament change at relief z for two-tone plates.
