@@ -95,6 +95,17 @@ Blender's `EAR_CLIP` triangulation can fold over itself on long scalloped outlin
 still passes an edge-count watertight test and still slices. Check that every triangle on a
 flat end faces the same way, or fill caps with `mathutils.geometry.delaunay_2d_cdt`.
 
+## macOS 27: Studio keeps asking to install the network plug-in
+
+With Bambu Studio 2.7.1 the plug-in installed but could not load on macOS 27, so Studio asked for it again each time.
+Reinstalling did not help. Updating to Studio 2.9.2 did: its plug-in (2.9.2.50) loaded and prints could be sent again. Seen on one Mac.
+
+## Watching a print through Studio's Device page
+
+An agent can follow a print from pictures of the Studio window, but Studio stops the camera by itself when nobody uses the window.
+The progress numbers keep moving, so check that the picture is live before saying a layer looks good. A locked Mac gives
+no picture at all. "100 % finished" does not show the part is good: ask the person at the printer.
+
 ## A slot keeps the template's material even after you rename it
 
 Changing `filament_type`, colour and temperatures does not turn an ASA slot into PLA. Density, flow

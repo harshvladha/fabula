@@ -86,6 +86,7 @@ Each rule in the references came from something that went wrong. A few of them:
 
 The full set: [printability rules](skills/bambu-print/references/printability.md) and
 [Bambu 3MF traps](skills/bambu-print/references/gotchas.md).
+Nozzle blocked or motor overloaded? See [clearing a jam](skills/bambu-print/references/jams.md).
 
 **Where they come from:** a door-hung basket in ASA (printed), a bonsai coaster holder in PLA (printed),
 a drawer organizer in PLA (first parts printed, the rest in progress), and a folding laptop stand (designed and

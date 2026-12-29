@@ -96,6 +96,8 @@ sunk parts = center-placement; ignored colours = need per-part extruder; discard
 the user to **Save Project As** a reference `.3mf` from Bambu and diff against it. That reference
 file is ground truth — keep it.
 
+Motor overload, clicking, or nothing coming out of the nozzle: read `references/jams.md`.
+
 ## Iterate at the root
 Fix the generator scripts, not individual 3MFs by hand. Regenerate all parts from one script so
 a dimension change or setting change propagates everywhere. The user prints and reports back;
@@ -109,6 +111,7 @@ reference-diff path rather than guessing repeatedly.
 - `scripts/project_settings_template.json` — real P2S profile dump used as the settings base.
 - `references/printability.md` — design rules (first layer, joints, hinges, mounts, ASA, supports, orientation).
 - `references/gotchas.md` — Bambu 3MF file-format and settings traps + how to verify a file.
+- `references/jams.md` — finding and clearing a blocked extruder or nozzle.
 
 ## Disclaimer (read before printing)
 Bundled settings target a **Bambu Lab P2S** with a specific AMS/filament layout — they are **not
