@@ -68,6 +68,11 @@ override in `different_settings_to_system` so Bambu actually keeps them. It also
 `_rels`, magic UUIDs, `<assemble>` block, and companion configs. Tune process/filament overrides
 via the `OVERRIDES` / `FILAMENT_OVERRIDES` dicts, or per-file via `extra_overrides=`.
 
+Pass project, object and part names as plain text, including `&`, `<` or quotes; the writer
+escapes them for XML. Run `python skills/bambu-print/scripts/test_3mf.py` from the repository
+root for the offline metadata self-test of both 3MF writers. It checks temporary archives
+and XML round-trips only; it does not verify slicing, settings or a physical print.
+
 ### 4. Check every file
 If Bambu Studio is installed on this machine, slice each file the way the app will load it:
 ```bash
@@ -107,6 +112,7 @@ reference-diff path rather than guessing repeatedly.
 ## Files
 - `scripts/geom.py` — NumPy solid primitives + STL writer + diamond vent lattice.
 - `scripts/bambu3mf.py` — the Bambu project-3MF writer (`write_bambu_3mf`).
+- `scripts/test_3mf.py` — offline XML metadata self-test for both 3MF writers.
 - `scripts/check_3mf.py` — slices files as the app loads them and reports what will really print.
 - `scripts/project_settings_template.json` — real P2S profile dump used as the settings base.
 - `references/printability.md` — design rules (first layer, joints, hinges, mounts, ASA, supports, orientation).

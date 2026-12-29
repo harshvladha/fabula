@@ -1,6 +1,7 @@
 """Build a Bambu-Studio-ready 3MF from an STL, with per-object print settings
 (the only settings mechanism Bambu Studio reliably honors in hand-made 3MFs)."""
 import numpy as np, struct, zipfile, sys
+from xml.sax.saxutils import quoteattr
 
 DEFAULT_SETTINGS = {
     "ironing_type": "top", "ironing_flow": "10%", "ironing_speed": "20",
@@ -36,15 +37,16 @@ def stl_to_3mf(stl_path, out_path, name="part", bed=256.0, settings=None):
            ' <build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 %.3f %.3f %.3f" '
            'printable="1"/></build>' % (tx, ty, tz), '</model>']
     s = settings or DEFAULT_SETTINGS
-    meta = "".join('    <metadata key="%s" value="%s"/>\n' % kv for kv in s.items())
+    meta = "".join('    <metadata key=%s value=%s/>\n' % (quoteattr(str(k)), quoteattr(str(v)))
+                   for k, v in s.items())
     model_settings = ('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n'
-                      '  <object id="1">\n    <metadata key="name" value="%s"/>\n'
+                      '  <object id="1">\n    <metadata key="name" value=%s/>\n'
                       '    <metadata key="extruder" value="1"/>\n%s'
                       '    <part id="1" subtype="normal_part"/>\n  </object>\n'
                       '  <plate>\n    <metadata key="plater_id" value="1"/>\n'
                       '    <model_instance>\n      <metadata key="object_id" value="1"/>\n'
                       '      <metadata key="instance_id" value="0"/>\n'
-                      '    </model_instance>\n  </plate>\n</config>' % (name, meta))
+                      '    </model_instance>\n  </plate>\n</config>' % (quoteattr(str(name)), meta))
     ct = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxml'
           'formats.org/package/2006/content-types">\n <Default Extension="rels" Content'
           'Type="application/vnd.openxmlformats-package.relationships+xml"/>\n <Default '

@@ -61,6 +61,16 @@ For N filaments `flush_volumes_matrix` needs N x N values and `flush_volumes_vec
 left at the old size broke slicing for us. Also set `enable_prime_tower` yourself on multi-colour
 plates: one of our files silently had it off.
 
+## 8. Names containing ampersands or quotes must stay valid XML
+
+Project titles, object names and part names can contain text such as `R&D bracket` or
+`M3 "front"`. Interpolating these directly into XML makes the model or metadata invalid,
+or turns a literal entity such as `&amp;` into different text. `bambu3mf.py` escapes these
+fields when writing; pass the original plain text. The lightweight image-to-3D writer
+also quotes its name and per-object metadata. The offline `scripts/test_3mf.py` self-test
+checks archive/XML round-trips with synthetic geometry. No slicer or printer was used
+for these checks; they do not establish that the file slices or prints.
+
 ## Verification reality
 Without Bambu Studio on the machine you CANNOT confirm that a 3MF slices correctly by
 inspection alone. In that case do NOT claim settings "are applied" — only that they are "written to the file,"

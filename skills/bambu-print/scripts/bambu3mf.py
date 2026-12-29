@@ -18,9 +18,14 @@ Filament slots in the bundled template: 1-2 = PLA, 3-4 = ASA. That is only what 
 find out what is really loaded, and see UNIFORM_SLOT below when all slots hold one material.
 """
 import zipfile, json, os
+from xml.sax.saxutils import escape
 
 BED = 256.0
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+def _xml_attr(value):
+    # Attribute whitespace must survive the XML reader's normalization too.
+    return escape(str(value), {'"': '&quot;', '\t': '&#9;', '\n': '&#10;', '\r': '&#13;'})
 
 OBJ_SFX    = "-61cb-4c03-9d28-80fed5dfa1dc"
 SUBOBJ_SFX = "-81cb-4c03-9d28-80fed5dfa1dc"
@@ -143,8 +148,8 @@ def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overr
     for c in containers:
         Vall=np.vstack([p[1] for p in c['parts']])
         mn,mx=Vall.min(0),Vall.max(0); ctr=(mn+mx)/2.0; size=mx-mn
-        parts=[(pn, V-ctr, F, ext) for (pn,V,F,ext) in c['parts']]
-        prepped.append((c['name'],parts,size))
+        parts=[(_xml_attr(pn), V-ctr, F, ext) for (pn,V,F,ext) in c['parts']]
+        prepped.append((_xml_attr(c['name']),parts,size))
     gap=15.0
     totw=sum(s[0] for _,_,s in prepped)+gap*(len(prepped)-1)
     curx=(BED-totw)/2.0
@@ -213,7 +218,7 @@ def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overr
           ' <metadata name="Title">%s</metadata>\n'
           ' <resources>\n%s\n </resources>\n'
           ' <build p:UUID="%s">\n%s\n </build>\n</model>'
-          %(NS,project_name,'\n'.join('  '+o for o in res_objs),BUILD_UUID,'\n'.join('  '+i for i in items)))
+          %(NS,escape(str(project_name)),'\n'.join('  '+o for o in res_objs),BUILD_UUID,'\n'.join('  '+i for i in items)))
 
     model_settings=('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n%s\n'
                     '  <plate>\n'
