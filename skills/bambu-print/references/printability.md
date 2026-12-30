@@ -78,6 +78,15 @@ Design the geometry so it prints cleanly the first time. These rules came from r
 - **Pretty flat parts: colour by height.** Full layers of one colour, then another, need only one change
   per colour boundary for the whole plate. A 4.2 mm two-tone coaster with raised veins needed two changes for three
   coasters. Print it flat, face up, with ironing on the top; the back takes the plate's texture.
+- **Raised name on the front of a box: print the box on its back, in one piece.** We first made a flat name panel that slid into
+  a frame, so the letters could face up. The user asked why it was not one body, and was right: laid on its back, the front wall
+  prints last and the letters still face up. For a 104 x 98 x 54 mm PLA pencil stand this cut 107 g to 93 g and removed an untested
+  joint. The front wall becomes a roof over the open compartments, so slope the inside corners behind it at 45 degrees: 20 mm slopes cut
+  a 49 mm span to 9 mm. Bambu Studio's detector still asked for 6.7 g of support there (15 g with 12 mm slopes). With each colour of the
+  artwork at its own height there are three colour changes, all in the last 2 mm, so we left out the prime tower, which would have
+  grown as tall as the box. Sliced only, not printed: the bridge and the colour changes without a tower are unproven.
+- **Different body colours do not share a plate well.** Three such stands standing side by side, one colour each, sliced to 37 h and
+  645 g, against about 8 h and 241 g as three separate prints. Printing them one after another on one plate was refused: too close.
 
 ## Joints that click or slide
 - **A soft click that worked first time (PLA, printed):** a flat stalk 11 mm wide and 4.2 mm thick, split
