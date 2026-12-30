@@ -1,4 +1,4 @@
-"""Offline cylinder mesh checks: python skills/bambu-print/scripts/test_geom.py.
+"""Offline cylinder and tube mesh checks: python skills/bambu-print/scripts/test_geom.py.
 
 Uses synthetic geometry and temporary STL files. Does not run a slicer or printer.
 """
@@ -79,6 +79,41 @@ class CylinderTests(unittest.TestCase):
                     length = np.linalg.norm(geometric)
                     self.assertGreater(length, 0)
                     np.testing.assert_allclose(normal, geometric / length, rtol=1e-6, atol=1e-6)
+
+
+class TubeTests(unittest.TestCase):
+    def test_faces_point_away_from_material(self):
+        for axis, make in enumerate((geom.tube_x, geom.tube_y)):
+            for segments in (3, 4, 28, 53):
+                with self.subTest(axis=axis, segments=segments):
+                    vertices, faces = make(2, 7, -3, 4, 1.7, 0.6, seg=segments)
+                    triangles = np.asarray(vertices)[np.asarray(faces)]
+                    normals = np.cross(triangles[:, 1] - triangles[:, 0],
+                                       triangles[:, 2] - triangles[:, 0])
+                    radial = np.delete(triangles, axis, axis=2) - [-3, 4]
+                    radii = np.linalg.norm(radial, axis=2)
+                    # On the bore, away from the material means toward the axis.
+                    for radius, direction in ((1.7, 1), (0.6, -1)):
+                        wall = np.isclose(radii, radius).all(axis=1)
+                        self.assertEqual(wall.sum(), 2 * segments)
+                        radial_normals = np.delete(normals[wall], axis, axis=1)
+                        dots = (radial_normals * radial[wall].mean(axis=1)).sum(axis=1)
+                        self.assertTrue(np.all(direction * dots > 0))
+                    for end, direction in ((2, -1), (7, 1)):
+                        cap = (triangles[:, :, axis] == end).all(axis=1)
+                        self.assertEqual(cap.sum(), 2 * segments)
+                        self.assertTrue(np.all(direction * normals[cap, axis] > 0))
+
+    def test_signed_volume_matches_polygonal_annulus(self):
+        for axis, make in enumerate((geom.tube_x, geom.tube_y)):
+            for segments in (3, 4, 28, 53):
+                with self.subTest(axis=axis, segments=segments):
+                    vertices, faces = make(2, 7, -3, 4, 1.7, 0.6, seg=segments)
+                    triangles = np.asarray(vertices)[np.asarray(faces)]
+                    volume = np.einsum("ij,ij->i", triangles[:, 0],
+                                       np.cross(triangles[:, 1], triangles[:, 2])).sum() / 6
+                    area = segments * np.sin(2 * np.pi / segments) * (1.7**2 - 0.6**2) / 2
+                    self.assertAlmostEqual(volume, area * (7 - 2))
 
 
 if __name__ == "__main__":

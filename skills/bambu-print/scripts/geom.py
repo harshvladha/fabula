@@ -60,8 +60,8 @@ def tube_x(x0,x1,yc,zc,ro,ri,seg=SEG):
     O0,O1,I0,I1=0,seg,2*seg,3*seg; F=[]
     for i in range(seg):
         j=(i+1)%seg
-        F+=[(O0+i,O1+i,O1+j),(O0+i,O1+j,O0+j),(I0+i,I1+j,I1+i),(I0+i,I0+j,I1+j),
-            (O0+i,O0+j,I0+j),(O0+i,I0+j,I0+i),(O1+i,I1+j,O1+j),(O1+i,I1+i,I1+j)]
+        F+=[(O0+i,O1+j,O1+i),(O0+i,O0+j,O1+j),(I0+i,I1+i,I1+j),(I0+i,I1+j,I0+j),
+            (O0+i,I0+j,O0+j),(O0+i,I0+i,I0+j),(O1+i,O1+j,I1+j),(O1+i,I1+j,I1+i)]
     return V,F
 
 def tube_y(y0,y1,xc,zc,ro,ri,seg=SEG):
@@ -71,8 +71,8 @@ def tube_y(y0,y1,xc,zc,ro,ri,seg=SEG):
     O0,O1,I0,I1=0,seg,2*seg,3*seg; F=[]
     for i in range(seg):
         j=(i+1)%seg
-        F+=[(O0+i,O1+j,O1+i),(O0+i,O0+j,O1+j),(I0+i,I1+i,I1+j),(I0+i,I1+j,I0+j),
-            (O0+i,I0+j,O0+j),(O0+i,I0+i,I0+j),(O1+i,O1+j,I1+j),(O1+i,I1+j,I1+i)]
+        F+=[(O0+i,O1+i,O1+j),(O0+i,O1+j,O0+j),(I0+i,I1+j,I1+i),(I0+i,I0+j,I1+j),
+            (O0+i,O0+j,I0+j),(O0+i,I0+j,I0+i),(O1+i,I1+j,O1+j),(O1+i,I1+i,I1+j)]
     return V,F
 
 def tri_prism_x(x0,x1,p0,p1,p2):     # p = (y,z), extruded along X

@@ -45,8 +45,9 @@ out of positive pieces that leave the gap (diamond lattice) rather than subtract
 If a Blender MCP is available, it's fine to model there instead — the export step is the same.
 
 Run `python skills/bambu-print/scripts/test_geom.py` from the repository root for the
-offline cylinder self-test (NumPy required). It checks outward face winding, shared edges,
-polygonal volume, and binary STL normals for `cyl_x` and `cyl_y`. This checks synthetic
+offline mesh self-test (NumPy required). It checks outward face winding, shared edges,
+polygonal volume, and binary STL normals for `cyl_x` and `cyl_y`, plus wall/cap orientation and signed
+volume for `tube_x` and `tube_y`. This checks synthetic
 geometry only; it does not verify slicing, printer settings, or a physical print.
 
 ### 2. Split into per-part meshes and orient each flat

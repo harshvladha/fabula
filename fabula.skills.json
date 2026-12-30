@@ -25,7 +25,7 @@
       "references": ["references/printability.md", "references/gotchas.md", "references/jams.md"],
       "dependencies": ["python>=3.8", "numpy", "Bambu Studio (only for check_3mf.py)"],
       "tested_printer": "Bambu Lab P2S (0.4mm, AMS)",
-      "status": "writer and settings printed on a door-hung basket (ASA) and drawer organizer parts (PLA, still printing); design rules also from a printed bonsai coaster holder (PLA) and an unprinted folding laptop stand; check_3mf.py run on macOS with Bambu Studio 2.9.2; cylinder winding covered by test_geom.py (synthetic mesh/STL only); XML label quoting covered by test_3mf.py (temporary archives only, no slicer or printer); community validation welcome"
+      "status": "writer and settings printed on a door-hung basket (ASA) and drawer organizer parts (PLA, still printing); design rules also from a printed bonsai coaster holder (PLA) and an unprinted folding laptop stand; check_3mf.py run on macOS with Bambu Studio 2.9.2; cylinder and tube winding covered by test_geom.py (synthetic geometry only); XML label quoting covered by test_3mf.py (temporary archives only, no slicer or printer); community validation welcome"
     },
     {
       "name": "image-to-3d",
