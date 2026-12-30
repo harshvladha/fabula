@@ -61,6 +61,19 @@ For N filaments `flush_volumes_matrix` needs N x N values and `flush_volumes_vec
 left at the old size broke slicing for us. Also set `enable_prime_tower` yourself on multi-colour
 plates: one of our files silently had it off.
 
+### Two layer heights on one plate with a prime tower
+Objects that share a plate with a prime tower need the same layers, or slicing stops with "The prime tower is
+only supported if all objects have the same variable layer height". To keep fine layers on a low multi-colour
+part without slowing a tall part beside it, add `Metadata/layer_heights_profile.txt` with one line per object
+(numbered from 1, in file order) of `z;height` pairs. Both must match up to the top of the low part:
+
+    object_id=1|0;0.2;0.2;0.2;0.2;0.16;8.84;0.16;8.84;0.2;62;0.2
+    object_id=2|0;0.2;0.2;0.2;0.2;0.16;8.7203;0.16
+
+Putting everything on one plate is not free: a one-colour part beside a multi-colour one adds a colour change on
+nearly every shared layer. Ours went from 28 to 59 changes, 5h31 to 6h21 and 122 g to 134 g.
+Source: PLA stand with a decorated front panel, P2S, sliced from the command line in Studio 2.9.2; not printed.
+
 ## 8. Names containing ampersands or quotes must stay valid XML
 
 Project titles, object names and part names can contain text such as `R&D bracket` or
