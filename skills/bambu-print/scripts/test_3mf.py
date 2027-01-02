@@ -3,9 +3,11 @@
 Uses synthetic geometry and temporary files. Does not run a slicer or printer.
 """
 from pathlib import Path
+import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -92,6 +94,37 @@ class MetadataTests(unittest.TestCase):
         actual = {m.get("key"): m.get("value") for m in metadata}
         for key, value in settings.items():
             self.assertEqual(actual[key], str(value))
+
+    def test_project_settings_failures_preserve_output(self):
+        template = self.path / "project_settings_template.json"
+        containers = [{"name": "box", "parts": [
+            ("box", self.vertices, self.faces, 1)]}]
+        for failure, error in (("missing", FileNotFoundError),
+                               ("invalid", json.JSONDecodeError),
+                               ("unserializable", TypeError)):
+            for exists in (False, True):
+                with self.subTest(failure=failure, existing=exists):
+                    out = self.path / ("%s-%s.3mf" % (failure, exists))
+                    template.write_text("{}", encoding="utf-8")
+                    with patch.object(bambu3mf, "HERE", str(self.path)):
+                        original = None
+                        if exists:
+                            bambu3mf.write_bambu_3mf(out, containers)
+                            self.read_xml(out)
+                            original = out.read_bytes()
+                        overrides = None
+                        if failure == "missing":
+                            template.unlink()
+                        elif failure == "invalid":
+                            template.write_text("{", encoding="utf-8")
+                        else:
+                            overrides = {"notes": {"not JSON serializable"}}
+                        with self.assertRaises(error):
+                            bambu3mf.write_bambu_3mf(out, containers, extra_overrides=overrides)
+                    if exists:
+                        self.assertEqual(out.read_bytes(), original)
+                    else:
+                        self.assertFalse(out.exists())
 
 
 if __name__ == "__main__":

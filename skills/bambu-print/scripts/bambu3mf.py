@@ -254,6 +254,8 @@ def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overr
            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n %s\n</Relationships>'
            %('\n '.join(model_rels)))
 
+    # Prepare settings before opening the output, so profile errors cannot truncate it.
+    project_settings = _project_settings(extra_overrides)
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
         z.writestr('[Content_Types].xml',ct)
         z.writestr('_rels/.rels',rels)
@@ -261,7 +263,7 @@ def write_bambu_3mf(path, containers, project_name="Fabula project", extra_overr
         z.writestr('3D/_rels/3dmodel.model.rels',mrels)
         for p,s in subfiles.items(): z.writestr(p,s)
         z.writestr('Metadata/model_settings.config',model_settings)
-        z.writestr('Metadata/project_settings.config',_project_settings(extra_overrides))
+        z.writestr('Metadata/project_settings.config',project_settings)
         z.writestr('Metadata/cut_information.xml',cut_information)
         z.writestr('Metadata/slice_info.config',slice_info)
         z.writestr('Metadata/filament_sequence.json',filament_sequence)
