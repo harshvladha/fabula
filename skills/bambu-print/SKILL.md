@@ -70,8 +70,9 @@ via the `OVERRIDES` / `FILAMENT_OVERRIDES` dicts, or per-file via `extra_overrid
 
 Pass project, object and part names as plain text, including `&`, `<` or quotes; the writer
 escapes them for XML. Run `python skills/bambu-print/scripts/test_3mf.py` from the repository
-root for the offline metadata self-test of both 3MF writers. It checks temporary archives
-and XML round-trips only; it does not verify slicing, settings or a physical print.
+root for the offline metadata self-test of both 3MF writers. It checks temporary archives,
+XML round-trips, and preservation of the destination when Bambu project-settings preparation
+fails. It does not verify slicing, settings or a physical print.
 
 ### 4. Check every file
 If Bambu Studio is installed on this machine, slice each file the way the app will load it:

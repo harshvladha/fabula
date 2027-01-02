@@ -71,6 +71,14 @@ also quotes its name and per-object metadata. The offline `scripts/test_3mf.py` 
 checks archive/XML round-trips with synthetic geometry. No slicer or printer was used
 for these checks; they do not establish that the file slices or prints.
 
+## 9. Settings preparation errors must leave the destination alone
+
+`bambu3mf.py` loads and serializes project settings before opening the destination archive.
+If settings preparation fails, an existing project stays byte-for-byte intact and a new
+output is not created. The offline `scripts/test_3mf.py` checks this with temporary profiles
+and synthetic geometry. This protection covers settings preparation; later archive or
+filesystem write failures are not transactional.
+
 ## Verification reality
 Without Bambu Studio on the machine you CANNOT confirm that a 3MF slices correctly by
 inspection alone. In that case do NOT claim settings "are applied" — only that they are "written to the file,"
